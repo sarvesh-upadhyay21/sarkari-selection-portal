@@ -57,35 +57,45 @@ function PortalHeader({ onSearch }: { onSearch: (query: string) => void }) {
 
   return (
     <header className="bg-white sticky top-0 z-40 shadow-sm">
-      <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-2.5 sm:px-6 lg:px-8 lg:py-3">
+      <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-1.5 sm:px-6 lg:px-8 lg:py-2">
         <Link href="/" className="flex min-w-0 items-center gap-2.5 sm:gap-3" aria-label="Sarkari Selection home">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-blue-900 via-blue-800 to-amber-500 text-lg font-black text-white shadow-md sm:h-12 sm:w-12 sm:text-xl">SS</span>
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-blue-900 via-blue-800 to-amber-500 text-base font-black text-white shadow-md sm:h-10 sm:w-10 sm:text-lg">SS</span>
           <span className="min-w-0">
-            <span className="block truncate text-lg font-black leading-tight tracking-tight text-blue-950 sm:text-2xl">Sarkari<span className="text-blue-600">Selection</span><sup className="ml-0.5 text-[10px] text-blue-700 sm:text-xs">™</sup></span>
-            <span className="hidden text-xs font-semibold text-slate-600 sm:block sm:text-sm">Latest Government Jobs, Results &amp; Typing Portal</span>
+            <span className="block truncate text-lg font-black leading-tight tracking-tight text-blue-950 sm:text-xl">Sarkari<span className="text-blue-600">Selection</span><sup className="ml-0.5 text-[10px] text-blue-700 sm:text-xs">™</sup></span>
+            <span className="hidden text-[11px] font-semibold text-slate-600 sm:block sm:text-xs">Latest Government Jobs, Results &amp; Typing Portal</span>
           </span>
         </Link>
-        <div className="hidden items-center gap-6 text-right md:flex">
-          <div className="flex items-center gap-3 text-blue-950">
-            <i className="fa-regular fa-calendar-days text-2xl text-blue-700" aria-hidden="true"></i>
-            <span className="text-xs font-bold leading-tight">Today<br /><span className="text-sm">{todayFormatted}</span></span>
+        <div className="hidden items-center gap-5 text-right md:flex">
+          <div className="flex items-center gap-2.5 text-blue-950">
+            <i className="fa-regular fa-calendar-days text-xl text-blue-700" aria-hidden="true"></i>
+            <span className="text-[11px] font-bold leading-tight">Today<br /><span className="text-xs sm:text-sm">{todayFormatted}</span></span>
           </div>
-          <span className="h-9 border-l border-blue-200"></span>
-          <span className="rotate-[-3deg] text-sm font-black italic leading-tight text-blue-950">Your Success<br />Our Priority<span className="mt-1 block h-1 w-16 rounded-full bg-amber-500"></span></span>
+          <span className="h-7 border-l border-blue-200"></span>
+          <span className="rotate-[-3deg] text-xs font-black italic leading-tight text-blue-950 sm:text-sm">Your Success<br />Our Priority<span className="mt-0.5 block h-1 w-14 rounded-full bg-amber-500"></span></span>
         </div>
       </div>
 
       <nav className="bg-gradient-to-r from-blue-900 via-blue-800 to-blue-950 text-white shadow-md" aria-label="Main navigation">
-        <div className="mx-auto flex max-w-7xl flex-col gap-2 px-4 py-2 sm:px-6 lg:flex-row lg:items-center lg:gap-3 lg:px-8">
+        <div className="mx-auto flex max-w-7xl flex-col gap-1.5 px-4 py-1.5 sm:px-6 lg:flex-row lg:items-center lg:gap-2.5 lg:px-8">
           <div className="flex min-w-0 items-center gap-1.5 lg:flex-1">
             <div className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden py-0.5">
             {links.map((link) => (
-              <Link key={link.label} href={link.href} className={`flex min-h-9 shrink-0 items-center gap-1.5 rounded-full px-3 text-xs font-bold transition sm:text-[13px] whitespace-nowrap ${link.active ? "bg-amber-300 text-blue-950 font-black shadow-sm" : "text-white/95 hover:bg-white/15"}`}>
+              <Link
+                key={link.label}
+                href={link.href}
+                className={`flex h-8 shrink-0 items-center gap-1.5 rounded-full px-2.5 text-xs font-bold transition whitespace-nowrap xl:px-3 ${
+                  link.active
+                    ? "bg-amber-300 text-blue-950 font-black shadow-sm"
+                    : link.typing
+                      ? "bg-gradient-to-r from-emerald-500 to-green-600 text-white font-black shadow-sm ring-1 ring-emerald-300/60 hover:from-emerald-400 hover:to-green-500"
+                      : "text-white/95 hover:bg-white/15"
+                }`}
+              >
                 <i className={`fa-solid ${link.icon}`} aria-hidden="true"></i>{link.label}
               </Link>
             ))}
             <div ref={moreRef} className="relative shrink-0">
-              <button type="button" onClick={() => setMoreOpen((value) => !value)} aria-expanded={moreOpen} className="flex min-h-9 items-center gap-1.5 rounded-full px-3 text-xs font-bold text-white hover:bg-white/15 sm:text-[13px] whitespace-nowrap">
+              <button type="button" onClick={() => setMoreOpen((value) => !value)} aria-expanded={moreOpen} className="flex h-8 items-center gap-1.5 rounded-full px-2.5 text-xs font-bold text-white hover:bg-white/15 whitespace-nowrap xl:px-3">
                 More <i className={`fa-solid fa-chevron-down text-[10px] transition-transform ${moreOpen ? "rotate-180" : ""}`} aria-hidden="true"></i>
               </button>
               {moreOpen && <div className="absolute right-0 top-full z-30 mt-2 w-52 rounded-xl border border-slate-200 bg-white p-1.5 text-slate-800 shadow-xl">
@@ -98,12 +108,12 @@ function PortalHeader({ onSearch }: { onSearch: (query: string) => void }) {
               </div>}
             </div>
             </div>
-            <button type="button" onClick={() => setSearchOpen((open) => !open)} aria-label={searchOpen ? "Close search" : "Open search"} aria-expanded={searchOpen} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-blue-600 text-white hover:bg-blue-500 lg:hidden"><i className={`fa-solid ${searchOpen ? "fa-xmark" : "fa-magnifying-glass"}`} aria-hidden="true"></i></button>
+            <button type="button" onClick={() => setSearchOpen((open) => !open)} aria-label={searchOpen ? "Close search" : "Open search"} aria-expanded={searchOpen} className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-blue-600 text-white hover:bg-blue-500 lg:hidden"><i className={`fa-solid ${searchOpen ? "fa-xmark" : "fa-magnifying-glass"}`} aria-hidden="true"></i></button>
           </div>
-          <form onSubmit={submit} role="search" className={`${searchOpen ? "flex" : "hidden"} min-w-0 flex-1 overflow-hidden rounded-full bg-white shadow-sm lg:flex lg:max-w-xs xl:max-w-sm`}>
+          <form onSubmit={submit} role="search" className={`${searchOpen ? "flex" : "hidden"} min-w-0 shrink-0 overflow-hidden rounded-full bg-white shadow-sm lg:flex lg:w-48 xl:w-60`}>
             <label htmlFor="portal-search" className="sr-only">Search jobs and updates</label>
-            <input id="portal-search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search jobs, results, admit cards..." className="min-w-0 flex-1 bg-transparent px-4 py-2 text-xs text-slate-800 outline-none placeholder:text-slate-500 sm:text-sm" />
-            <button type="submit" aria-label="Search updates" className="flex w-10 shrink-0 items-center justify-center bg-blue-600 text-white hover:bg-blue-500"><i className="fa-solid fa-magnifying-glass" aria-hidden="true"></i></button>
+            <input id="portal-search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search jobs, results, admit cards..." className="min-w-0 flex-1 bg-transparent px-3.5 py-1.5 text-xs text-slate-800 outline-none placeholder:text-slate-500" />
+            <button type="submit" aria-label="Search updates" className="flex w-9 shrink-0 items-center justify-center bg-blue-600 text-white hover:bg-blue-500"><i className="fa-solid fa-magnifying-glass text-xs" aria-hidden="true"></i></button>
           </form>
         </div>
       </nav>
@@ -186,50 +196,53 @@ export default function PortalLanding() {
     <div className="min-h-screen bg-white text-slate-900">
       <PortalHeader onSearch={setQuery} />
       <main>
-        <section className="relative overflow-hidden bg-gradient-to-r from-sky-50 via-white to-blue-50">
-          <div className="pointer-events-none absolute -right-20 top-4 h-80 w-[58%] rounded-[50%] bg-blue-100/60 blur-2xl" aria-hidden="true"></div>
-          <div className="relative mx-auto grid max-w-7xl items-center gap-8 px-4 py-8 sm:px-6 sm:py-10 lg:grid-cols-[1.1fr_0.9fr] lg:px-8 lg:py-12">
+        <section className="relative overflow-hidden bg-gradient-to-r from-sky-50 via-white to-blue-50 border-b border-blue-100/70">
+          <div className="pointer-events-none absolute -right-20 top-2 h-64 w-[56%] rounded-[50%] bg-blue-100/60 blur-2xl" aria-hidden="true"></div>
+          <div className="relative mx-auto grid max-w-7xl items-center gap-6 px-4 py-4 sm:px-6 sm:py-5 lg:grid-cols-[1.12fr_0.88fr] lg:gap-8 lg:px-8 lg:py-5">
             <div className="max-w-3xl">
-              <span className="inline-flex rounded-full bg-blue-100 px-4 py-1.5 text-sm font-bold text-blue-900">Welcome to</span>
-              <h1 className="mt-2 text-4xl font-black leading-none tracking-tight text-blue-950 sm:text-5xl lg:text-6xl">Sarkari<span className="text-blue-600">Selection</span><sup className="ml-1 align-top text-sm text-blue-700 sm:text-lg">™</sup></h1>
-              <p className="mt-3 max-w-2xl text-base font-medium leading-relaxed text-blue-950 sm:text-lg">Get the latest Sarkari Result, Government Jobs, Admit Card, Exam Results, Syllabus, Answer Key and more — all in one place.</p>
-              <div className="mt-3 flex flex-wrap gap-x-4 gap-y-2 text-xs font-bold text-blue-950 sm:text-sm">
+              <span className="inline-flex rounded-full bg-blue-100 px-3 py-1 text-xs font-bold text-blue-900">Welcome to</span>
+              <h1 className="mt-1.5 text-3xl font-black leading-[1.05] tracking-tight text-blue-950 sm:text-4xl lg:text-[2.75rem] xl:text-5xl">Sarkari<span className="text-blue-600">Selection</span><sup className="ml-1 align-top text-sm text-blue-700 sm:text-base">™</sup></h1>
+              <p className="mt-2 max-w-xl text-sm font-medium leading-snug text-blue-950 sm:text-base">Get the latest Sarkari Result, Government Jobs, Admit Card, Exam Results, Syllabus, Answer Key and more — all in one place.</p>
+              <div className="mt-2.5 flex flex-wrap gap-x-4 gap-y-1 text-xs font-bold text-blue-950 sm:text-[13px]">
                 {["100% Genuine Info", "Fast Updates", "Easy Access", "Trusted by Millions"].map((value) => <span key={value} className="inline-flex items-center gap-1.5"><i className="fa-solid fa-circle-check text-emerald-600" aria-hidden="true"></i>{value}</span>)}
               </div>
-              <Link href="/typing" className="mt-5 inline-flex min-h-11 items-center gap-3 rounded-full bg-gradient-to-r from-green-600 to-green-700 px-6 py-2.5 text-sm font-extrabold text-white shadow-lg transition hover:-translate-y-0.5 hover:shadow-xl sm:text-base"><i className="fa-solid fa-keyboard text-lg" aria-hidden="true"></i>Explore Typing Practice <i className="fa-solid fa-arrow-right" aria-hidden="true"></i></Link>
+              <div className="mt-3.5 flex flex-wrap items-center gap-2.5">
+                <Link href="/typing-test" className="inline-flex min-h-10 items-center gap-2.5 rounded-full bg-gradient-to-r from-green-600 to-green-700 px-5 py-2 text-sm font-extrabold text-white shadow-md transition hover:-translate-y-0.5 hover:shadow-lg sm:text-[15px]"><i className="fa-solid fa-keyboard text-base" aria-hidden="true"></i>Explore Typing Practice <i className="fa-solid fa-arrow-right text-xs" aria-hidden="true"></i></Link>
+                <Link href="/typing" className="inline-flex min-h-10 items-center gap-2 rounded-full bg-amber-300 px-4 py-2 text-sm font-black text-blue-950 shadow-md ring-1 ring-amber-400/80 transition hover:-translate-y-0.5 hover:bg-amber-400 hover:shadow-lg sm:text-[15px]"><i className="fa-solid fa-layer-group text-sm" aria-hidden="true"></i>Typing Hub</Link>
+              </div>
             </div>
 
-            <div className="relative mx-auto hidden h-[250px] w-full max-w-[600px] items-center justify-center lg:flex xl:h-[280px]" aria-hidden="true">
-              <div className="absolute h-[85%] w-[95%] rounded-[50%] bg-sky-100/80"></div>
-              <div className="absolute bottom-8 left-4 flex h-28 w-16 items-end justify-center">
-                <div className="absolute bottom-0 h-10 w-12 rounded-b-2xl rounded-t-md bg-white shadow-md"></div>
-                <svg className="absolute bottom-8 h-28 w-20" viewBox="0 0 100 130" fill="none"><path d="M50 110C48 78 43 48 25 15M49 93C33 82 18 82 8 72M48 77C63 67 72 53 75 37M45 60C31 51 28 39 29 25M50 100C66 91 82 86 92 72" stroke="#16a34a" strokeWidth="5" strokeLinecap="round"/><path d="M24 13C12 15 8 7 7 1c12 0 20 4 22 16M9 72C2 61 7 52 11 48c8 9 10 16 5 25M76 37c-1-13 9-18 16-19 0 13-4 21-16 24M29 25C18 18 21 8 25 2c10 8 14 15 9 27M92 72c8-10 5-19 1-23-10 8-14 15-9 27" fill="#4ade80"/></svg>
+            <div className="relative mx-auto hidden h-[205px] w-full max-w-[540px] items-center justify-center lg:flex xl:h-[225px]" aria-hidden="true">
+              <div className="absolute h-[88%] w-[94%] rounded-[50%] bg-sky-100/80"></div>
+              <div className="absolute bottom-4 left-4 flex h-24 w-14 items-end justify-center">
+                <div className="absolute bottom-0 h-8 w-10 rounded-b-2xl rounded-t-md bg-white shadow-md"></div>
+                <svg className="absolute bottom-6 h-24 w-16" viewBox="0 0 100 130" fill="none"><path d="M50 110C48 78 43 48 25 15M49 93C33 82 18 82 8 72M48 77C63 67 72 53 75 37M45 60C31 51 28 39 29 25M50 100C66 91 82 86 92 72" stroke="#16a34a" strokeWidth="5" strokeLinecap="round"/><path d="M24 13C12 15 8 7 7 1c12 0 20 4 22 16M9 72C2 61 7 52 11 48c8 9 10 16 5 25M76 37c-1-13 9-18 16-19 0 13-4 21-16 24M29 25C18 18 21 8 25 2c10 8 14 15 9 27M92 72c8-10 5-19 1-23-10 8-14 15-9 27" fill="#4ade80"/></svg>
               </div>
-              <div className="relative z-10 w-[300px] rounded-t-2xl border-[9px] border-blue-950 bg-white p-4 shadow-2xl sm:w-[330px] lg:w-[380px] xl:w-[420px]">
-                <div className="flex h-[130px] flex-col items-center justify-center rounded bg-gradient-to-br from-white to-blue-50 text-center lg:h-[155px] xl:h-[180px]">
-                  <span className="text-xs text-slate-500">भारत सरकार</span><strong className="mt-2 text-xl font-black tracking-tight text-blue-950 lg:text-2xl">Sarkari<span className="text-blue-600">Selection</span></strong><span className="mt-2 h-1 w-24 rounded-full bg-amber-500"></span>
+              <div className="relative z-10 w-[320px] -translate-x-4 rounded-t-2xl border-[8px] border-blue-950 bg-white p-3 shadow-2xl xl:w-[360px]">
+                <div className="flex h-[122px] flex-col items-center justify-center rounded bg-gradient-to-br from-white to-blue-50 text-center xl:h-[138px]">
+                  <span className="text-[11px] text-slate-500">भारत सरकार</span><strong className="mt-1.5 text-xl font-black tracking-tight text-blue-950 lg:text-2xl">Sarkari<span className="text-blue-600">Selection</span></strong><span className="mt-1.5 h-1 w-20 rounded-full bg-amber-500"></span>
                 </div>
               </div>
-              <div className="absolute right-0 top-8 z-20 flex w-40 flex-col gap-2 sm:right-1 sm:w-48 xl:w-56">
-                {[{ label: "JOBS", color: "bg-blue-600", icon: "fa-briefcase" }, { label: "EXAM", color: "bg-orange-500", icon: "fa-clipboard-list" }, { label: "RESULT", color: "bg-green-600", icon: "fa-trophy" }, { label: "SYLLABUS", color: "bg-purple-600", icon: "fa-book-open" }].map((book) => <div key={book.label} className={`${book.color} flex h-10 items-center gap-3 rounded-r-xl px-3 text-sm font-black text-white shadow-md xl:h-12 xl:px-4 xl:text-base`}><i className={`fa-solid ${book.icon}`}></i>{book.label}</div>)}
+              <div className="absolute right-2 top-1/2 z-20 flex w-40 -translate-y-1/2 flex-col gap-1.5 xl:w-44">
+                {[{ label: "JOBS", color: "bg-blue-600", icon: "fa-briefcase" }, { label: "EXAM", color: "bg-orange-500", icon: "fa-clipboard-list" }, { label: "RESULT", color: "bg-green-600", icon: "fa-trophy" }, { label: "SYLLABUS", color: "bg-purple-600", icon: "fa-book-open" }].map((book) => <div key={book.label} className={`${book.color} flex h-8 items-center gap-2.5 rounded-r-xl px-3 text-xs font-black text-white shadow-md xl:h-9 xl:px-3.5 xl:text-sm`}><i className={`fa-solid ${book.icon}`}></i>{book.label}</div>)}
               </div>
-              <div className="absolute bottom-4 left-[20%] h-4 w-[58%] rounded-b-full bg-gradient-to-b from-slate-300 to-slate-500 shadow-md"></div>
+              <div className="absolute bottom-2.5 left-[18%] h-3.5 w-[56%] rounded-b-full bg-gradient-to-b from-slate-300 to-slate-500 shadow-md"></div>
             </div>
           </div>
         </section>
 
-        <section className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8" aria-labelledby="quick-links-title">
-          <div className="mb-5 flex items-center justify-center gap-3 text-center"><span className="hidden h-0.5 w-20 bg-blue-500 sm:block"></span><div><h2 id="quick-links-title" className="text-2xl font-black leading-tight tracking-tight text-blue-950 sm:text-3xl">Quick Links</h2><p className="mt-1 text-sm font-medium leading-tight text-slate-600">Find what you are looking for</p></div><span className="hidden h-0.5 w-20 bg-blue-500 sm:block"></span></div>
-          <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
-            {loading ? Array.from({ length: 8 }).map((_, index) => <div key={index} className="h-16 animate-pulse rounded-xl bg-slate-100"></div>) : quickLinks.slice(0, 8).map((item, index) => <Link key={`quick-${getItemSlug(item)}`} href={`/post/${getItemSlug(item)}`} className={`flex min-h-[62px] items-center gap-3 rounded-xl bg-gradient-to-r ${quickColors[index % quickColors.length]} px-4 py-3 text-white shadow-md transition hover:-translate-y-0.5 hover:shadow-lg`}>
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-white/95 text-lg text-blue-700"><i className="fa-solid fa-file-lines" aria-hidden="true"></i></span><span className="line-clamp-2 min-w-0 flex-1 text-sm font-extrabold leading-snug">{item.title}</span><i className="fa-solid fa-arrow-right shrink-0 text-xs" aria-hidden="true"></i>
+        <section className="mx-auto max-w-7xl px-4 pt-3.5 pb-4 sm:px-6 sm:pt-4 sm:pb-5 lg:px-8" aria-labelledby="quick-links-title">
+          <div className="mb-3 flex items-center justify-center gap-3 text-center"><span className="hidden h-0.5 w-20 bg-blue-500 sm:block"></span><div><h2 id="quick-links-title" className="text-xl font-black leading-tight tracking-tight text-blue-950 sm:text-2xl">Quick Links</h2><p className="mt-0.5 text-xs font-medium leading-tight text-slate-600 sm:text-sm">Find what you are looking for</p></div><span className="hidden h-0.5 w-20 bg-blue-500 sm:block"></span></div>
+          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
+            {loading ? Array.from({ length: 8 }).map((_, index) => <div key={index} className="h-[54px] animate-pulse rounded-xl bg-slate-100"></div>) : quickLinks.slice(0, 8).map((item, index) => <Link key={`quick-${getItemSlug(item)}`} href={`/post/${getItemSlug(item)}`} className={`flex min-h-[54px] items-center gap-2.5 rounded-xl bg-gradient-to-r ${quickColors[index % quickColors.length]} px-3.5 py-2.5 text-white shadow-md transition hover:-translate-y-0.5 hover:shadow-lg`}>
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white/95 text-base text-blue-700"><i className="fa-solid fa-file-lines" aria-hidden="true"></i></span><span className="line-clamp-2 min-w-0 flex-1 text-xs font-extrabold leading-snug sm:text-[13px]">{item.title}</span><i className="fa-solid fa-arrow-right shrink-0 text-xs" aria-hidden="true"></i>
             </Link>)}
           </div>
-          {!loading && quickLinks.length === 0 && <p className="rounded-xl bg-slate-50 p-4 text-center text-sm text-slate-600">No quick links match your search.</p>}
+          {!loading && quickLinks.length === 0 && <p className="mt-2 rounded-xl bg-slate-50 p-3 text-center text-sm text-slate-600">No quick links match your search.</p>}
         </section>
 
-        <section id="latest-updates" className="mx-auto max-w-7xl scroll-mt-32 px-4 pb-10 sm:px-6 sm:pb-12 lg:px-8" aria-labelledby="latest-updates-title">
-          <div className="mb-6 flex items-center justify-center gap-4"><span className="hidden h-0.5 flex-1 bg-blue-200 sm:block"></span><h2 id="latest-updates-title" className="rounded-full bg-gradient-to-r from-blue-700 to-blue-900 px-6 py-2 text-center text-lg font-black text-white shadow-lg sm:px-7 sm:text-2xl"><i className="fa-solid fa-chart-column mr-2" aria-hidden="true"></i>Latest Updates</h2><span className="hidden h-0.5 flex-1 bg-blue-200 sm:block"></span></div>
+        <section id="latest-updates" className="mx-auto max-w-7xl scroll-mt-28 px-4 pt-2 pb-10 sm:px-6 sm:pb-12 lg:px-8" aria-labelledby="latest-updates-title">
+          <div className="mb-5 flex items-center justify-center gap-4"><span className="hidden h-0.5 flex-1 bg-blue-200 sm:block"></span><h2 id="latest-updates-title" className="rounded-full bg-gradient-to-r from-blue-700 to-blue-900 px-6 py-2 text-center text-lg font-black text-white shadow-lg sm:px-7 sm:text-xl"><i className="fa-solid fa-chart-column mr-2" aria-hidden="true"></i>Latest Updates</h2><span className="hidden h-0.5 flex-1 bg-blue-200 sm:block"></span></div>
           <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
             {groups.map((group) => <UpdateList key={group.id} {...group} query={query} loading={loading} />)}
           </div>
