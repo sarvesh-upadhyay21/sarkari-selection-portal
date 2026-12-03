@@ -138,17 +138,17 @@ export default function SarkariResultDetailPage() {
         <div className="flex flex-wrap items-center justify-between gap-3 bg-white p-3.5 sm:p-4 rounded-2xl shadow-sm border border-slate-200 no-print">
           <div className="flex items-center gap-2">
             <Link
-              href="/exam-mode"
+              href="/"
               className="inline-flex items-center gap-2 bg-[#800000] hover:bg-[#660000] text-white font-bold px-4 py-2 rounded-xl text-xs sm:text-sm transition shadow-sm hover-lift"
             >
               <i className="fa-solid fa-arrow-left text-xs"></i>
-              <span>Back to Exam Mode</span>
+              <span>Back to Jobs Portal</span>
             </Link>
 
             <span className="hidden md:inline-flex items-center gap-1.5 text-xs text-slate-500 font-medium ml-2">
-              <span>Home</span>
+              <Link href="/" className="hover:text-blue-700 transition">Home</Link>
               <i className="fa-solid fa-chevron-right text-[9px] text-slate-400"></i>
-              <span>Exam Mode</span>
+              <Link href="/" className="hover:text-blue-700 transition">Jobs Portal</Link>
               <i className="fa-solid fa-chevron-right text-[9px] text-slate-400"></i>
               <span className="text-slate-800 font-bold truncate max-w-[200px]">Notification</span>
             </span>

@@ -2,6 +2,7 @@
 
 import React, { FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { IPortalItem, PortalDataResponse, getItemSlug } from "@/lib/typingData";
 import { fetchSarkariUpdatesCached, getCachedSarkariUpdates } from "@/lib/clientCache";
 
@@ -16,7 +17,8 @@ const quickColors = [
   "from-violet-600 to-indigo-700",
 ];
 
-function PortalHeader({ onSearch }: { onSearch: (query: string) => void }) {
+export function PortalHeader({ onSearch }: { onSearch?: (query: string) => void }) {
+  const router = useRouter();
   const [query, setQuery] = useState("");
   const [moreOpen, setMoreOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -34,8 +36,13 @@ function PortalHeader({ onSearch }: { onSearch: (query: string) => void }) {
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
-    onSearch(query.trim());
-    document.getElementById("latest-updates")?.scrollIntoView({ behavior: "smooth" });
+    const trimmed = query.trim();
+    if (onSearch) {
+      onSearch(trimmed);
+      document.getElementById("latest-updates")?.scrollIntoView({ behavior: "smooth" });
+    } else {
+      router.push(trimmed ? `/?q=${encodeURIComponent(trimmed)}#latest-updates` : "/#latest-updates");
+    }
   };
 
   const todayFormatted = new Date().toLocaleDateString("en-IN", {

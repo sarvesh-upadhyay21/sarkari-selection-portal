@@ -4,6 +4,7 @@ import React, { createContext, useContext, useState } from "react";
 import { usePathname } from "next/navigation";
 import SiteNavbar from "./SiteNavbar";
 import SiteFooter from "./SiteFooter";
+import { PortalHeader } from "./PortalLanding";
 
 interface AppShellContextValue {
   triggerToast: (msg: string) => void;
@@ -59,7 +60,11 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         </div>
       )}
 
-      {pathname !== "/" && <SiteNavbar authButtonText={authButtonText} onOpenAuth={openAuthModal} />}
+      {pathname.startsWith("/post/") ? (
+        <PortalHeader />
+      ) : (
+        pathname !== "/" && <SiteNavbar authButtonText={authButtonText} onOpenAuth={openAuthModal} />
+      )}
 
       {/* AUTH & SUBSCRIPTION MODAL (₹100/mo + 1 Week Free) */}
       {showAuthModal && (
