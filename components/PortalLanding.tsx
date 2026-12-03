@@ -3,6 +3,7 @@
 import React, { FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { IPortalItem, PortalDataResponse, getItemSlug } from "@/lib/typingData";
+import { fetchSarkariUpdatesCached, getCachedSarkariUpdates } from "@/lib/clientCache";
 
 const quickColors = [
   "from-rose-500 to-rose-700",
@@ -170,11 +171,29 @@ export default function PortalLanding() {
   const [query, setQuery] = useState("");
 
   useEffect(() => {
-    fetch("/api/sarkari-updates")
-      .then((response) => response.json())
-      .then((json: PortalDataResponse) => setData(json.success ? json : null))
-      .catch(() => setData(null))
-      .finally(() => setLoading(false));
+    let active = true;
+    const cached = getCachedSarkariUpdates();
+    if (cached) {
+      setData(cached);
+      setLoading(false);
+    }
+
+    fetchSarkariUpdatesCached()
+      .then(({ data: freshData, changed }) => {
+        if (!active) return;
+        if (!cached) {
+          setData(freshData);
+        } else if (changed && freshData) {
+          setData(freshData);
+        }
+      })
+      .finally(() => {
+        if (active && !cached) setLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
   }, []);
 
   const categories = data?.snapshot?.categories;
@@ -213,7 +232,18 @@ export default function PortalLanding() {
                 {["100% Genuine Info", "Fast Updates", "Easy Access", "Trusted by Millions"].map((value) => <span key={value} className="inline-flex items-center gap-1.5"><i className="fa-solid fa-circle-check text-emerald-600" aria-hidden="true"></i>{value}</span>)}
               </div>
               <div className="mt-3.5 flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-2.5">
-                <Link href="/typing-test" className="inline-flex min-h-10 w-full items-center justify-center gap-2.5 rounded-full bg-gradient-to-r from-green-600 to-green-700 px-5 py-2 text-sm font-extrabold text-white shadow-md transition hover:-translate-y-0.5 hover:shadow-lg sm:w-auto sm:text-[15px]"><i className="fa-solid fa-keyboard text-base" aria-hidden="true"></i>Explore Typing Practice <i className="fa-solid fa-arrow-right text-xs" aria-hidden="true"></i></Link>
+                <Link
+                  href="/typing-test"
+                  className="group rv-interactive-btn inline-flex min-h-11 w-full items-center justify-center gap-2.5 rounded-full bg-gradient-to-r from-emerald-500 via-green-600 to-amber-500 px-6 py-2.5 text-sm font-black text-white shadow-md transition sm:w-auto sm:text-[15px]"
+                >
+                  <span className="relative flex h-2.5 w-2.5" aria-hidden="true">
+                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-amber-200 opacity-90"></span>
+                    <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-amber-300"></span>
+                  </span>
+                  <i className="fa-solid fa-keyboard text-base transition-transform duration-200 group-hover:scale-110 group-hover:-rotate-6" aria-hidden="true"></i>
+                  <span>Explore Typing Practice</span>
+                  <i className="fa-solid fa-arrow-right text-xs transition-transform duration-200 group-hover:translate-x-1" aria-hidden="true"></i>
+                </Link>
               </div>
             </div>
 

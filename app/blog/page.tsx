@@ -2,19 +2,32 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 import { PortalDataResponse } from "@/lib/typingData";
+import { fetchSarkariUpdatesCached, getCachedSarkariUpdates } from "@/lib/clientCache";
 
 export default function BlogFaqPage() {
   const [portalData, setPortalData] = useState<PortalDataResponse | null>(null);
 
   useEffect(() => {
-    fetch("/api/sarkari-updates")
-      .then((res) => res.json())
-      .then((json) => {
-        if (json.success) setPortalData(json);
+    let active = true;
+    const cached = getCachedSarkariUpdates();
+    if (cached) {
+      setPortalData(cached);
+    }
+
+    fetchSarkariUpdatesCached()
+      .then(({ data: freshData, changed }) => {
+        if (!active) return;
+        if (freshData && (!cached || changed)) {
+          setPortalData(freshData);
+        }
       })
       .catch(() => {
         // ignore
       });
+
+    return () => {
+      active = false;
+    };
   }, []);
 
   const allSnapshotItems = useMemo(() => {

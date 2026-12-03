@@ -11,6 +11,25 @@ interface SiteNavbarProps {
 
 type DropdownKey = "test" | "tutor" | "tools" | null;
 
+const TYPING_TEST_LINKS = [
+  { label: "English Test", href: "/typing-test?lang=english", icon: "fa-globe" },
+  { label: "Hindi Test", href: "/typing-test?lang=hindi", icon: "fa-language" },
+  { label: "Punjabi Test", href: "/typing-test?lang=punjabi", icon: "fa-feather" },
+  { label: "Marathi Test", href: "/typing-test?lang=marathi", icon: "fa-pen-nib" },
+];
+
+const TUTOR_LINKS = [
+  { label: "English Tutor", href: "/typing-tutor?type=english", icon: "fa-keyboard" },
+  { label: "KrutiDev Hindi Tutor", href: "/typing-tutor?type=krutidev", icon: "fa-font" },
+  { label: "Mangal Inscript Tutor", href: "/typing-tutor?type=mangal", icon: "fa-language" },
+];
+
+const TOOLS_LINKS = [
+  { label: "Krutidev to Unicode", href: "/tools?tool=converter", icon: "fa-font" },
+  { label: "Virtual Keyboard", href: "/tools?tool=keyboard", icon: "fa-keyboard" },
+  { label: "Translator", href: "/tools?tool=translator", icon: "fa-language" },
+];
+
 export default function SiteNavbar({ authButtonText, onOpenAuth }: SiteNavbarProps) {
   const pathname = usePathname();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -19,6 +38,7 @@ export default function SiteNavbar({ authButtonText, onOpenAuth }: SiteNavbarPro
 
   const isHome = pathname === "/" || pathname === "/home" || pathname.startsWith("/post/");
   const isTypingHub = pathname === "/typing";
+  const isTypingSection = !isHome;
   const isTypingTest = pathname.startsWith("/typing-test");
   const isExamMode = pathname.startsWith("/exam-mode");
   const isTutor = pathname.startsWith("/typing-tutor");
@@ -32,347 +52,421 @@ export default function SiteNavbar({ authButtonText, onOpenAuth }: SiteNavbarPro
     setMobileMenuOpen(false);
   }, [pathname]);
 
-  // Close dropdown on outside click
+  // Close dropdown/drawer on outside click or Escape key
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
       if (navRef.current && !navRef.current.contains(e.target as Node)) {
         setOpenDropdown(null);
+        setMobileMenuOpen(false);
+      }
+    };
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setOpenDropdown(null);
+        setMobileMenuOpen(false);
       }
     };
     document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
   }, []);
 
   const navItemClass = (active: boolean) =>
-    `px-2 xl:px-2.5 py-1.5 rounded-lg text-xs xl:text-[13px] font-bold transition-all flex items-center gap-1.5 whitespace-nowrap ${
+    `h-9 px-2.5 2xl:px-3 rounded-xl text-[13px] font-semibold tracking-tight transition-all duration-150 flex items-center gap-1.5 whitespace-nowrap ${
       active
-        ? "bg-amber-300 text-blue-950 shadow-sm ring-1 ring-amber-200"
-        : "text-white/90 hover:text-white hover:bg-white/10"
+        ? "bg-amber-300 text-blue-950 font-bold shadow-sm ring-1 ring-amber-200/90"
+        : "text-blue-50/95 hover:text-white hover:bg-white/12 active:scale-[0.98]"
     }`;
 
   const mobileItemClass = (active: boolean) =>
-    `flex items-center gap-3 w-full text-left px-3.5 py-2.5 min-h-[44px] rounded-xl text-sm font-semibold transition ${
-      active ? "bg-amber-300 text-blue-950 font-bold shadow-sm" : "text-white/90 hover:bg-white/10 hover:text-white"
+    `flex items-center gap-3 w-full text-left px-3.5 py-2.5 min-h-[44px] rounded-xl text-sm font-semibold transition-all ${
+      active
+        ? "bg-amber-300 text-blue-950 font-bold shadow-sm ring-1 ring-amber-200/90"
+        : "text-blue-50/95 bg-white/5 hover:bg-white/12 hover:text-white"
     }`;
+
+  const blinkingCtaClass =
+    "group rv-interactive-btn bg-gradient-to-r from-emerald-500 via-green-500 to-amber-500 text-white shadow-md h-9 px-3 rounded-xl text-[13px] font-black transition-all flex items-center gap-1.5 whitespace-nowrap";
 
   return (
     <header
       ref={navRef}
-      className="bg-gradient-to-r from-[#1e3a8a] via-[#1d4ed8] to-[#1e40af] text-white shadow-md border-b border-blue-950/30 sticky top-0 z-40"
+      className="bg-gradient-to-r from-[#172554] via-[#1e3a8a] to-[#1d4ed8] text-white shadow-lg border-b border-white/10 sticky top-0 z-40"
     >
-      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-14 sm:h-[60px] gap-2 sm:gap-3">
-          {/* Logo & Brand */}
-          <Link href="/" className="flex items-center gap-2 sm:gap-2.5 cursor-pointer min-w-0 group shrink-0">
-            <svg
-              width="36"
-              height="36"
-              style={{ width: "36px", height: "36px", minWidth: "36px", maxWidth: "36px", flexShrink: 0 }}
-              className="w-8 h-8 sm:w-9 sm:h-9 shrink-0 drop-shadow group-hover:scale-105 transition-transform"
-              viewBox="0 0 100 100"
-              fill="none"
-              xmlns="http://www.w3.org/2000/svg"
+      <div className="max-w-[1400px] mx-auto px-3 sm:px-5 lg:px-8">
+        <div className="flex items-center justify-between h-14 sm:h-16 gap-3">
+          {/* Left: Logo, Brand & Primary Nav */}
+          <div className="flex items-center gap-3 xl:gap-4 min-w-0">
+            <Link
+              href={isTypingSection ? "/typing" : "/"}
+              className="flex items-center gap-2.5 cursor-pointer min-w-0 group shrink-0"
             >
-              <rect width="100" height="100" rx="20" fill="#1e3a8a" />
-              <rect x="12" y="24" width="76" height="52" rx="10" fill="#ffffff" />
-              <path
-                d="M22 40H30M38 40H46M54 40H62M70 40H78M26 52H34M42 50H58M66 52H74"
-                stroke="#1e3a8a"
-                strokeWidth="5"
-                strokeLinecap="round"
-              />
-              <rect x="35" y="62" width="30" height="8" rx="4" fill="#f59e0b" />
-              <circle cx="82" cy="20" r="12" fill="#f59e0b" />
-              <text x="82" y="24" fontSize="11" fontWeight="900" fill="#1e3a8a" textAnchor="middle">
-                SS
-              </text>
-            </svg>
-            <div className="min-w-0">
-              <span className="block truncate text-sm sm:text-base xl:text-lg font-black tracking-tight text-white whitespace-nowrap uppercase">
-                Sarkari <span className="text-amber-400">Selection</span>
-              </span>
-              <span className="hidden sm:block lg:hidden xl:block text-[10px] font-semibold tracking-wider text-blue-200 uppercase leading-none">
-                Jobs &amp; Typing Portal
-              </span>
-            </div>
-          </Link>
-
-          {/* Desktop Navigation Menu */}
-          <nav className="hidden lg:flex items-center gap-0.5 xl:gap-1 shrink-0" aria-label="Primary navigation">
-            <Link href="/" className={navItemClass(isHome)}>
-              <i className="fa-solid fa-house text-xs"></i>
-              <span>Jobs Portal</span>
+              <svg
+                width="38"
+                height="38"
+                style={{ width: "38px", height: "38px", minWidth: "38px", maxWidth: "38px", flexShrink: 0 }}
+                className="w-9 h-9 sm:w-[38px] sm:h-[38px] shrink-0 drop-shadow-md group-hover:scale-105 transition-transform duration-200"
+                viewBox="0 0 100 100"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <rect width="100" height="100" rx="20" fill="#1e3a8a" />
+                <rect x="12" y="24" width="76" height="52" rx="10" fill="#ffffff" />
+                <path
+                  d="M22 40H30M38 40H46M54 40H62M70 40H78M26 52H34M42 50H58M66 52H74"
+                  stroke="#1e3a8a"
+                  strokeWidth="5"
+                  strokeLinecap="round"
+                />
+                <rect x="35" y="62" width="30" height="8" rx="4" fill="#f59e0b" />
+                <circle cx="82" cy="20" r="12" fill="#f59e0b" />
+                <text x="82" y="24" fontSize="11" fontWeight="900" fill="#1e3a8a" textAnchor="middle">
+                  {isTypingSection ? "RV" : "SS"}
+                </text>
+              </svg>
+              <div className="min-w-0 leading-tight">
+                <span className="block truncate text-base sm:text-lg font-black tracking-tight text-white whitespace-nowrap uppercase">
+                  {isTypingSection ? (
+                    <>
+                      RV <span className="text-amber-400">Typing</span>
+                    </>
+                  ) : (
+                    <>
+                      Sarkari <span className="text-amber-400">Selection</span>
+                    </>
+                  )}
+                </span>
+                <span className="hidden sm:block text-[10px] font-semibold tracking-wider text-blue-200/90 uppercase">
+                  {isTypingSection ? "Typing & Exam Portal" : "Jobs & Typing Portal"}
+                </span>
+              </div>
             </Link>
 
-            <Link
-              href="/typing"
-              className={`group px-2.5 xl:px-3 py-1.5 rounded-lg text-xs xl:text-[13px] font-black transition-all flex items-center gap-1.5 whitespace-nowrap ${
-                isTypingHub
-                  ? "bg-amber-300 text-blue-950 shadow-sm ring-1 ring-amber-200"
-                  : "rv-interactive-btn bg-gradient-to-r from-emerald-500 via-green-500 to-amber-500 text-white shadow-md"
-              }`}
-            >
-              <i className={`fa-solid fa-keyboard text-xs ${!isTypingHub ? "transition-transform duration-200 group-hover:scale-110 group-hover:-rotate-6" : ""}`}></i>
-              <span>RV Typing</span>
-              {!isTypingHub && (
+            <span className="hidden xl:block h-7 w-px bg-white/15 shrink-0" aria-hidden="true" />
+
+            {/* Desktop Navigation Menu */}
+            <nav className="hidden xl:flex items-center gap-1 2xl:gap-1.5 shrink-0" aria-label="Primary navigation">
+              {isTypingSection ? (
+                <>
+                  <Link href="/typing" className={navItemClass(isTypingHub)}>
+                    <i className="fa-solid fa-house text-xs"></i>
+                    <span>Home</span>
+                  </Link>
+
+                  <Link href="/" className={blinkingCtaClass}>
+                    <i className="fa-solid fa-briefcase text-xs transition-transform duration-200 group-hover:scale-110 group-hover:-rotate-6"></i>
+                    <span>Jobs Portal</span>
+                    <span className="relative flex h-2 w-2" aria-hidden="true">
+                      <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-amber-200 opacity-90"></span>
+                      <span className="relative inline-flex h-2 w-2 rounded-full bg-amber-300"></span>
+                    </span>
+                  </Link>
+                </>
+              ) : (
+                <>
+                  <Link href="/" className={navItemClass(isHome)}>
+                    <i className="fa-solid fa-house text-xs"></i>
+                    <span>Jobs Portal</span>
+                  </Link>
+
+                  <Link
+                    href="/typing"
+                    className={
+                      isTypingHub
+                        ? navItemClass(true)
+                        : blinkingCtaClass
+                    }
+                  >
+                    <i className={`fa-solid fa-keyboard text-xs ${!isTypingHub ? "transition-transform duration-200 group-hover:scale-110 group-hover:-rotate-6" : ""}`}></i>
+                    <span>RV Typing</span>
+                    {!isTypingHub && (
+                      <span className="relative flex h-2 w-2" aria-hidden="true">
+                        <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-amber-200 opacity-90"></span>
+                        <span className="relative inline-flex h-2 w-2 rounded-full bg-amber-300"></span>
+                      </span>
+                    )}
+                  </Link>
+                </>
+              )}
+
+              {/* Typing Test Dropdown */}
+              <div
+                className="relative"
+                onMouseEnter={() => setOpenDropdown("test")}
+                onMouseLeave={() => setOpenDropdown(null)}
+              >
+                <Link
+                  href="/typing-test"
+                  onClick={() => setOpenDropdown(null)}
+                  className={navItemClass(isTypingTest)}
+                >
+                  <i className="fa-solid fa-stopwatch text-xs"></i>
+                  <span>Typing Test</span>
+                  <i
+                    className={`fa-solid fa-chevron-down text-[10px] opacity-80 transition-transform duration-150 ${
+                      openDropdown === "test" ? "rotate-180" : ""
+                    }`}
+                  ></i>
+                </Link>
+                {openDropdown === "test" && (
+                  <div className="absolute left-0 top-full pt-2 w-52 z-50">
+                    <div className="bg-white text-slate-800 rounded-2xl shadow-xl py-1.5 px-1.5 border border-slate-200/90 ring-1 ring-slate-900/5">
+                      {TYPING_TEST_LINKS.map((item) => (
+                        <Link
+                          key={item.href}
+                          href={item.href}
+                          onClick={() => setOpenDropdown(null)}
+                          className="flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-sm hover:bg-blue-50 hover:text-blue-700 font-semibold whitespace-nowrap transition"
+                        >
+                          <span className="w-7 h-7 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
+                            <i className={`fa-solid ${item.icon} text-xs`}></i>
+                          </span>
+                          <span>{item.label}</span>
+                        </Link>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {/* Exam Mode */}
+              <Link href="/exam-mode" className={navItemClass(isExamMode)}>
+                <i className={`fa-solid fa-bullhorn text-xs ${isExamMode ? "text-blue-950" : "text-amber-300"}`}></i>
+                <span>Exam Mode</span>
+              </Link>
+
+              {/* Typing Tutor Dropdown */}
+              <div
+                className="relative"
+                onMouseEnter={() => setOpenDropdown("tutor")}
+                onMouseLeave={() => setOpenDropdown(null)}
+              >
+                <Link
+                  href="/typing-tutor"
+                  onClick={() => setOpenDropdown(null)}
+                  className={navItemClass(isTutor)}
+                >
+                  <i className="fa-solid fa-chalkboard-user text-xs"></i>
+                  <span>Typing Tutor</span>
+                  <i
+                    className={`fa-solid fa-chevron-down text-[10px] opacity-80 transition-transform duration-150 ${
+                      openDropdown === "tutor" ? "rotate-180" : ""
+                    }`}
+                  ></i>
+                </Link>
+                {openDropdown === "tutor" && (
+                  <div className="absolute left-0 top-full pt-2 w-56 z-50">
+                    <div className="bg-white text-slate-800 rounded-2xl shadow-xl py-1.5 px-1.5 border border-slate-200/90 ring-1 ring-slate-900/5">
+                      {TUTOR_LINKS.map((item) => (
+                        <Link
+                          key={item.href}
+                          href={item.href}
+                          onClick={() => setOpenDropdown(null)}
+                          className="flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-sm hover:bg-emerald-50 hover:text-emerald-700 font-semibold whitespace-nowrap transition"
+                        >
+                          <span className="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+                            <i className={`fa-solid ${item.icon} text-xs`}></i>
+                          </span>
+                          <span>{item.label}</span>
+                        </Link>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {/* Tools & Converters Dropdown */}
+              <div
+                className="relative"
+                onMouseEnter={() => setOpenDropdown("tools")}
+                onMouseLeave={() => setOpenDropdown(null)}
+              >
+                <Link
+                  href="/tools"
+                  onClick={() => setOpenDropdown(null)}
+                  className={navItemClass(isTools)}
+                >
+                  <i className="fa-solid fa-screwdriver-wrench text-xs"></i>
+                  <span>Tools</span>
+                  <i
+                    className={`fa-solid fa-chevron-down text-[10px] opacity-80 transition-transform duration-150 ${
+                      openDropdown === "tools" ? "rotate-180" : ""
+                    }`}
+                  ></i>
+                </Link>
+                {openDropdown === "tools" && (
+                  <div className="absolute left-0 top-full pt-2 w-56 z-50">
+                    <div className="bg-white text-slate-800 rounded-2xl shadow-xl py-1.5 px-1.5 border border-slate-200/90 ring-1 ring-slate-900/5">
+                      {TOOLS_LINKS.map((item) => (
+                        <Link
+                          key={item.href}
+                          href={item.href}
+                          onClick={() => setOpenDropdown(null)}
+                          className="flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-sm hover:bg-indigo-50 hover:text-indigo-700 font-semibold whitespace-nowrap transition"
+                        >
+                          <span className="w-7 h-7 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
+                            <i className={`fa-solid ${item.icon} text-xs`}></i>
+                          </span>
+                          <span>{item.label}</span>
+                        </Link>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {/* Word Blaster Game */}
+              <Link href="/word-blaster" className={navItemClass(isGame)}>
+                <i className="fa-solid fa-gamepad text-xs"></i>
+                <span>Word Blaster</span>
+              </Link>
+
+              {/* Blog & FAQ */}
+              <Link href="/blog" className={navItemClass(isBlog)}>
+                <i className="fa-solid fa-circle-question text-xs"></i>
+                <span>Blog &amp; FAQ</span>
+              </Link>
+            </nav>
+          </div>
+
+          {/* Right: Tablet Quick Switch + Auth + Mobile Toggle */}
+          <div className="flex items-center gap-2 shrink-0">
+            {isTypingSection ? (
+              <Link
+                href="/"
+                className="hidden sm:flex xl:hidden rv-interactive-btn bg-gradient-to-r from-emerald-500 via-green-500 to-amber-500 text-white shadow-md h-9 px-3 rounded-xl text-xs font-black items-center gap-1.5 whitespace-nowrap"
+              >
+                <i className="fa-solid fa-briefcase text-xs"></i>
+                <span>Jobs Portal</span>
                 <span className="relative flex h-2 w-2" aria-hidden="true">
                   <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-amber-200 opacity-90"></span>
                   <span className="relative inline-flex h-2 w-2 rounded-full bg-amber-300"></span>
                 </span>
-              )}
-            </Link>
-
-            {/* Typing Test Dropdown */}
-            <div
-              className="relative"
-              onMouseEnter={() => setOpenDropdown("test")}
-              onMouseLeave={() => setOpenDropdown(null)}
-            >
-              <Link
-                href="/typing-test"
-                onClick={() => setOpenDropdown(null)}
-                className={navItemClass(isTypingTest)}
-              >
-                <i className="fa-solid fa-stopwatch text-xs"></i>
-                <span>Typing Test</span>
-                <i
-                  className={`fa-solid fa-chevron-down text-[10px] transition-transform duration-150 ${
-                    openDropdown === "test" ? "rotate-180" : ""
-                  }`}
-                ></i>
               </Link>
-              {openDropdown === "test" && (
-                <div className="absolute left-0 top-full pt-1.5 w-48 z-50">
-                  <div className="bg-white text-slate-800 rounded-xl shadow-2xl py-1.5 border border-slate-200">
-                    <Link
-                      href="/typing-test?lang=english"
-                      onClick={() => setOpenDropdown(null)}
-                      className="flex items-center gap-2.5 px-4 py-2 text-sm hover:bg-blue-50 hover:text-blue-700 font-semibold whitespace-nowrap transition"
-                    >
-                      <i className="fa-solid fa-globe text-blue-600 w-4 text-center"></i> English Test
-                    </Link>
-                    <Link
-                      href="/typing-test?lang=hindi"
-                      onClick={() => setOpenDropdown(null)}
-                      className="flex items-center gap-2.5 px-4 py-2 text-sm hover:bg-blue-50 hover:text-blue-700 font-semibold whitespace-nowrap transition"
-                    >
-                      <i className="fa-solid fa-language text-blue-600 w-4 text-center"></i> Hindi Test
-                    </Link>
-                    <Link
-                      href="/typing-test?lang=punjabi"
-                      onClick={() => setOpenDropdown(null)}
-                      className="flex items-center gap-2.5 px-4 py-2 text-sm hover:bg-blue-50 hover:text-blue-700 font-semibold whitespace-nowrap transition"
-                    >
-                      <i className="fa-solid fa-feather text-blue-600 w-4 text-center"></i> Punjabi Test
-                    </Link>
-                    <Link
-                      href="/typing-test?lang=marathi"
-                      onClick={() => setOpenDropdown(null)}
-                      className="flex items-center gap-2.5 px-4 py-2 text-sm hover:bg-blue-50 hover:text-blue-700 font-semibold whitespace-nowrap transition"
-                    >
-                      <i className="fa-solid fa-pen-nib text-blue-600 w-4 text-center"></i> Marathi Test
-                    </Link>
-                  </div>
-                </div>
-              )}
-            </div>
-
-            {/* Exam Mode */}
-            <Link href="/exam-mode" className={navItemClass(isExamMode)}>
-              <i className="fa-solid fa-bullhorn text-xs text-amber-300"></i>
-              <span>Exam Mode</span>
-            </Link>
-
-            {/* Typing Tutor Dropdown */}
-            <div
-              className="relative"
-              onMouseEnter={() => setOpenDropdown("tutor")}
-              onMouseLeave={() => setOpenDropdown(null)}
-            >
+            ) : (
               <Link
-                href="/typing-tutor"
-                onClick={() => setOpenDropdown(null)}
-                className={navItemClass(isTutor)}
+                href="/typing"
+                className="hidden sm:flex xl:hidden rv-interactive-btn bg-gradient-to-r from-emerald-500 via-green-500 to-amber-500 text-white shadow-md h-9 px-3 rounded-xl text-xs font-black items-center gap-1.5 whitespace-nowrap"
               >
-                <i className="fa-solid fa-chalkboard-user text-xs"></i>
-                <span>Typing Tutor</span>
-                <i
-                  className={`fa-solid fa-chevron-down text-[10px] transition-transform duration-150 ${
-                    openDropdown === "tutor" ? "rotate-180" : ""
-                  }`}
-                ></i>
+                <i className="fa-solid fa-keyboard text-xs"></i>
+                <span>RV Typing</span>
               </Link>
-              {openDropdown === "tutor" && (
-                <div className="absolute left-0 top-full pt-1.5 w-52 z-50">
-                  <div className="bg-white text-slate-800 rounded-xl shadow-2xl py-1.5 border border-slate-200">
-                    <Link
-                      href="/typing-tutor?type=english"
-                      onClick={() => setOpenDropdown(null)}
-                      className="flex items-center gap-2.5 px-4 py-2 text-sm hover:bg-blue-50 hover:text-blue-700 font-semibold whitespace-nowrap transition"
-                    >
-                      <i className="fa-solid fa-keyboard text-emerald-600 w-4 text-center"></i> English Tutor
-                    </Link>
-                    <Link
-                      href="/typing-tutor?type=krutidev"
-                      onClick={() => setOpenDropdown(null)}
-                      className="flex items-center gap-2.5 px-4 py-2 text-sm hover:bg-blue-50 hover:text-blue-700 font-semibold whitespace-nowrap transition"
-                    >
-                      <i className="fa-solid fa-font text-emerald-600 w-4 text-center"></i> KrutiDev Hindi Tutor
-                    </Link>
-                    <Link
-                      href="/typing-tutor?type=mangal"
-                      onClick={() => setOpenDropdown(null)}
-                      className="flex items-center gap-2.5 px-4 py-2 text-sm hover:bg-blue-50 hover:text-blue-700 font-semibold whitespace-nowrap transition"
-                    >
-                      <i className="fa-solid fa-language text-emerald-600 w-4 text-center"></i> Mangal Inscript Tutor
-                    </Link>
-                  </div>
-                </div>
-              )}
-            </div>
+            )}
 
-            {/* Tools & Converters Dropdown */}
-            <div
-              className="relative"
-              onMouseEnter={() => setOpenDropdown("tools")}
-              onMouseLeave={() => setOpenDropdown(null)}
-            >
-              <Link
-                href="/tools"
-                onClick={() => setOpenDropdown(null)}
-                className={navItemClass(isTools)}
-              >
-                <i className="fa-solid fa-screwdriver-wrench text-xs"></i>
-                <span>Tools</span>
-                <i
-                  className={`fa-solid fa-chevron-down text-[10px] transition-transform duration-150 ${
-                    openDropdown === "tools" ? "rotate-180" : ""
-                  }`}
-                ></i>
-              </Link>
-              {openDropdown === "tools" && (
-                <div className="absolute left-0 top-full pt-1.5 w-56 z-50">
-                  <div className="bg-white text-slate-800 rounded-xl shadow-2xl py-1.5 border border-slate-200">
-                    <Link
-                      href="/tools?tool=converter"
-                      onClick={() => setOpenDropdown(null)}
-                      className="flex items-center gap-2.5 px-4 py-2 text-sm hover:bg-blue-50 hover:text-blue-700 font-semibold whitespace-nowrap transition"
-                    >
-                      <i className="fa-solid fa-font text-indigo-600 w-4 text-center"></i> Krutidev to Unicode
-                    </Link>
-                    <Link
-                      href="/tools?tool=keyboard"
-                      onClick={() => setOpenDropdown(null)}
-                      className="flex items-center gap-2.5 px-4 py-2 text-sm hover:bg-blue-50 hover:text-blue-700 font-semibold whitespace-nowrap transition"
-                    >
-                      <i className="fa-solid fa-keyboard text-indigo-600 w-4 text-center"></i> Virtual Keyboard
-                    </Link>
-                    <Link
-                      href="/tools?tool=translator"
-                      onClick={() => setOpenDropdown(null)}
-                      className="flex items-center gap-2.5 px-4 py-2 text-sm hover:bg-blue-50 hover:text-blue-700 font-semibold whitespace-nowrap transition"
-                    >
-                      <i className="fa-solid fa-language text-indigo-600 w-4 text-center"></i> Translator
-                    </Link>
-                  </div>
-                </div>
-              )}
-            </div>
-
-            {/* Word Blaster Game */}
-            <Link href="/word-blaster" className={navItemClass(isGame)}>
-              <i className="fa-solid fa-gamepad text-xs"></i>
-              <span>Word Blaster</span>
-            </Link>
-
-            {/* Blog & FAQ */}
-            <Link href="/blog" className={navItemClass(isBlog)}>
-              <i className="fa-solid fa-circle-question text-xs"></i>
-              <span>Blog &amp; FAQ</span>
-            </Link>
-          </nav>
-
-          {/* Auth & Mobile Toggle */}
-          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <button
               onClick={() => onOpenAuth("pricing")}
-              className="bg-amber-400 hover:bg-amber-300 text-slate-950 font-black px-2.5 sm:px-3.5 py-1.5 sm:py-2 min-h-[36px] sm:min-h-[40px] rounded-xl text-xs sm:text-sm shadow-sm hover:shadow transition flex items-center gap-1.5 whitespace-nowrap"
+              className="bg-amber-400 hover:bg-amber-300 active:scale-[0.98] text-slate-950 font-extrabold px-3 sm:px-4 h-9 sm:h-10 rounded-xl text-xs sm:text-[13px] shadow-sm hover:shadow-md transition-all flex items-center gap-1.5 whitespace-nowrap"
             >
               <i className="fa-solid fa-crown text-amber-800"></i>
               <span>{authButtonText}</span>
             </button>
 
             <button
-              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="lg:hidden text-white focus:outline-none p-2 min-h-[40px] min-w-[40px] flex items-center justify-center rounded-xl hover:bg-white/10 transition"
+              type="button"
+              onClick={() => setMobileMenuOpen((prev) => !prev)}
+              className="xl:hidden text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 h-10 w-10 flex items-center justify-center rounded-xl bg-white/10 hover:bg-white/15 transition"
               aria-label="Toggle Navigation Menu"
               aria-expanded={mobileMenuOpen}
             >
-              <i className={`fa-solid ${mobileMenuOpen ? "fa-xmark" : "fa-bars"} text-lg sm:text-xl`}></i>
+              <i className={`fa-solid ${mobileMenuOpen ? "fa-xmark" : "fa-bars"} text-lg`}></i>
             </button>
           </div>
         </div>
       </div>
 
-      {/* Mobile Nav Drawer */}
+      {/* Mobile & Tablet Nav Drawer */}
       {mobileMenuOpen && (
-        <div className="lg:hidden bg-[#172554] border-t border-blue-800/80 px-4 pt-3 pb-6 space-y-1.5 shadow-xl max-h-[calc(100dvh-3.5rem)] overflow-y-auto">
-          <Link href="/" onClick={() => setMobileMenuOpen(false)} className={mobileItemClass(isHome)}>
-            <i className="fa-solid fa-house w-5 text-center"></i>
-            <span>Jobs Portal</span>
-          </Link>
+        <div className="xl:hidden bg-[#0f1f4b] border-t border-white/10 px-4 py-4 shadow-2xl max-h-[calc(100dvh-3.5rem)] overflow-y-auto">
+          <div className="max-w-3xl mx-auto space-y-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              {isTypingSection ? (
+                <>
+                  <Link href="/typing" onClick={() => setMobileMenuOpen(false)} className={mobileItemClass(isTypingHub)}>
+                    <i className="fa-solid fa-house w-5 text-center"></i>
+                    <span>Home</span>
+                  </Link>
 
-          <Link href="/typing" onClick={() => setMobileMenuOpen(false)} className={mobileItemClass(isTypingHub)}>
-            <i className="fa-solid fa-keyboard w-5 text-center"></i>
-            <span>RV Typing</span>
-          </Link>
+                  <Link
+                    href="/"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="flex items-center gap-3 w-full text-left px-3.5 py-2.5 min-h-[44px] rounded-xl text-sm font-black transition rv-interactive-btn bg-gradient-to-r from-emerald-500 via-green-500 to-amber-500 text-white shadow-md"
+                  >
+                    <i className="fa-solid fa-briefcase w-5 text-center"></i>
+                    <span>Jobs Portal</span>
+                    <span className="relative flex h-2 w-2 ml-auto" aria-hidden="true">
+                      <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-amber-200 opacity-90"></span>
+                      <span className="relative inline-flex h-2 w-2 rounded-full bg-amber-300"></span>
+                    </span>
+                  </Link>
+                </>
+              ) : (
+                <>
+                  <Link href="/" onClick={() => setMobileMenuOpen(false)} className={mobileItemClass(isHome)}>
+                    <i className="fa-solid fa-house w-5 text-center"></i>
+                    <span>Jobs Portal</span>
+                  </Link>
 
-          <Link href="/typing-test" onClick={() => setMobileMenuOpen(false)} className={mobileItemClass(isTypingTest)}>
-            <i className="fa-solid fa-stopwatch w-5 text-center"></i>
-            <span>Typing Test</span>
-          </Link>
-          <div className="pl-9 grid grid-cols-2 gap-1.5 pb-1.5">
-            {[
-              { label: "English Test", href: "/typing-test?lang=english" },
-              { label: "Hindi Test", href: "/typing-test?lang=hindi" },
-              { label: "Punjabi Test", href: "/typing-test?lang=punjabi" },
-              { label: "Marathi Test", href: "/typing-test?lang=marathi" },
-            ].map((sub) => (
-              <Link
-                key={sub.href}
-                href={sub.href}
-                onClick={() => setMobileMenuOpen(false)}
-                className="text-xs font-medium text-blue-200 hover:text-white py-1.5 px-2.5 rounded-lg hover:bg-white/10 transition"
-              >
-                {sub.label}
+                  <Link href="/typing" onClick={() => setMobileMenuOpen(false)} className={mobileItemClass(isTypingHub)}>
+                    <i className="fa-solid fa-keyboard w-5 text-center"></i>
+                    <span>RV Typing</span>
+                  </Link>
+                </>
+              )}
+
+              <Link href="/typing-test" onClick={() => setMobileMenuOpen(false)} className={mobileItemClass(isTypingTest)}>
+                <i className="fa-solid fa-stopwatch w-5 text-center"></i>
+                <span>Typing Test</span>
               </Link>
-            ))}
+
+              <Link href="/exam-mode" onClick={() => setMobileMenuOpen(false)} className={mobileItemClass(isExamMode)}>
+                <i className="fa-solid fa-bullhorn w-5 text-center text-amber-300"></i>
+                <span>Exam Mode</span>
+              </Link>
+
+              <Link href="/typing-tutor" onClick={() => setMobileMenuOpen(false)} className={mobileItemClass(isTutor)}>
+                <i className="fa-solid fa-chalkboard-user w-5 text-center"></i>
+                <span>Typing Tutor</span>
+              </Link>
+
+              <Link href="/tools" onClick={() => setMobileMenuOpen(false)} className={mobileItemClass(isTools)}>
+                <i className="fa-solid fa-screwdriver-wrench w-5 text-center"></i>
+                <span>Tools &amp; Converters</span>
+              </Link>
+
+              <Link href="/word-blaster" onClick={() => setMobileMenuOpen(false)} className={mobileItemClass(isGame)}>
+                <i className="fa-solid fa-gamepad w-5 text-center"></i>
+                <span>Word Blaster</span>
+              </Link>
+
+              <Link href="/blog" onClick={() => setMobileMenuOpen(false)} className={mobileItemClass(isBlog)}>
+                <i className="fa-solid fa-circle-question w-5 text-center"></i>
+                <span>Blog &amp; FAQ</span>
+              </Link>
+            </div>
+
+            {/* Quick Language Shortcuts */}
+            <div className="pt-2 border-t border-white/10">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-blue-300/80 px-1 mb-2">
+                Quick Typing Tests
+              </p>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+                {TYPING_TEST_LINKS.map((sub) => (
+                  <Link
+                    key={sub.href}
+                    href={sub.href}
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="flex items-center gap-2 text-xs font-semibold text-blue-100 hover:text-white py-2 px-3 rounded-xl bg-white/5 hover:bg-white/12 transition"
+                  >
+                    <i className={`fa-solid ${sub.icon} text-amber-300 text-[11px]`}></i>
+                    <span>{sub.label}</span>
+                  </Link>
+                ))}
+              </div>
+            </div>
           </div>
-
-          <Link href="/exam-mode" onClick={() => setMobileMenuOpen(false)} className={mobileItemClass(isExamMode)}>
-            <i className="fa-solid fa-bullhorn w-5 text-center text-amber-300"></i>
-            <span>Exam Mode</span>
-          </Link>
-
-          <Link href="/typing-tutor" onClick={() => setMobileMenuOpen(false)} className={mobileItemClass(isTutor)}>
-            <i className="fa-solid fa-chalkboard-user w-5 text-center"></i>
-            <span>Typing Tutor</span>
-          </Link>
-
-          <Link href="/tools" onClick={() => setMobileMenuOpen(false)} className={mobileItemClass(isTools)}>
-            <i className="fa-solid fa-screwdriver-wrench w-5 text-center"></i>
-            <span>Tools &amp; Converters</span>
-          </Link>
-
-          <Link href="/word-blaster" onClick={() => setMobileMenuOpen(false)} className={mobileItemClass(isGame)}>
-            <i className="fa-solid fa-gamepad w-5 text-center"></i>
-            <span>Word Blaster</span>
-          </Link>
-
-          <Link href="/blog" onClick={() => setMobileMenuOpen(false)} className={mobileItemClass(isBlog)}>
-            <i className="fa-solid fa-circle-question w-5 text-center"></i>
-            <span>Blog &amp; FAQ</span>
-          </Link>
         </div>
       )}
     </header>

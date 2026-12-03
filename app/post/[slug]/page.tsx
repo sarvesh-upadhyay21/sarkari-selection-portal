@@ -5,6 +5,7 @@ export const dynamic = "force-dynamic";
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
+import { fetchPostDetailCached, getCachedPostDetail } from "@/lib/clientCache";
 
 interface IImportantDate {
   label: string;
@@ -66,12 +67,21 @@ export default function SarkariResultDetailPage() {
     if (!slug) return;
 
     let isMounted = true;
+    const cached = getCachedPostDetail<IPostDetailData>(slug);
+    if (cached) {
+      setDetail(cached);
+      setError(null);
+      setLoading(false);
+      return () => {
+        isMounted = false;
+      };
+    }
+
     async function loadDetail() {
       setLoading(true);
       setError(null);
       try {
-        const res = await fetch(`/api/post-detail?slug=${encodeURIComponent(slug)}`);
-        const json = await res.json();
+        const json = await fetchPostDetailCached<IPostDetailData>(slug);
         if (isMounted) {
           if (json.success && json.detail) {
             setDetail(json.detail);
