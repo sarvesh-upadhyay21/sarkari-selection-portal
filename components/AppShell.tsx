@@ -228,7 +228,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         </div>
       )}
 
-      <main className={pathname === "/" ? "flex-grow w-full" : "flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 lg:py-10"}>{children}</main>
+      <main className={pathname === "/" ? "flex-grow w-full" : "flex-grow max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 pt-3 pb-6 sm:pt-4 sm:pb-8 lg:pt-5 lg:pb-8"}>{children}</main>
 
       <SiteFooter onOpenFeedback={openFeedbackModal} />
     </AppShellContext.Provider>

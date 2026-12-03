@@ -56,6 +56,49 @@ header svg, nav svg {
   animation: soft-pulse 2s infinite ease-in-out;
 }
 
+/* Interactive blinking + hover sheen for RV Typing button */
+@keyframes rv-client-blink {
+  0%, 48% {
+    background-position: 0% 50%;
+    box-shadow: 0 0 0 2px rgba(253, 224, 71, 0.95), 0 0 16px rgba(251, 191, 36, 0.8);
+    filter: brightness(1.08);
+  }
+  50%, 100% {
+    background-position: 100% 50%;
+    box-shadow: 0 0 0 1px rgba(167, 243, 208, 0.5), 0 2px 8px rgba(16, 185, 129, 0.35);
+    filter: brightness(0.95);
+  }
+}
+
+.rv-interactive-btn {
+  position: relative;
+  overflow: hidden;
+  background-size: 200% 200%;
+  animation: rv-client-blink 1s infinite ease-in-out;
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.rv-interactive-btn::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-110%) skewX(-20deg);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.35), transparent);
+  transition: transform 0.55s ease;
+  pointer-events: none;
+}
+.rv-interactive-btn:hover::after,
+.rv-interactive-btn:focus-visible::after {
+  transform: translateX(110%) skewX(-20deg);
+}
+.rv-interactive-btn:hover {
+  animation-play-state: paused;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px -2px rgba(16, 185, 129, 0.6), 0 0 0 2px rgba(253, 224, 71, 1);
+}
+.rv-interactive-btn:active {
+  transform: translateY(0) scale(0.98);
+}
+
 /* Fullscreen Test Overlay Layout */
 #tab-test.test-fullscreen-active,
 .test-fullscreen-active {

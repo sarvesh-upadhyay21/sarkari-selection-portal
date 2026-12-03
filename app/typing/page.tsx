@@ -1,4 +1,10 @@
+import type { Metadata } from "next";
 import Link from "next/link";
+
+export const metadata: Metadata = {
+  title: "RV Typing • Sarkari Selection",
+  description: "RV Typing: Timed multilingual typing tests, exam simulator, typing tutors, font tools, and word arcade games.",
+};
 
 const features = [
   {
@@ -56,22 +62,22 @@ const colorClasses: Record<string, string> = {
 
 export default function TypingHubPage() {
   return (
-    <div className="space-y-8 sm:space-y-10">
-      <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-blue-950 via-blue-800 to-blue-600 px-5 py-8 text-white shadow-xl sm:px-10 sm:py-12">
-        <div className="pointer-events-none absolute -right-12 -top-10 text-[10rem] text-white/5" aria-hidden="true">
+    <div className="space-y-4 sm:space-y-5">
+      <section className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-blue-950 via-blue-800 to-blue-600 px-4 py-5 text-white shadow-xl sm:rounded-3xl sm:px-7 sm:py-6 lg:px-8 lg:py-6">
+        <div className="pointer-events-none absolute -right-8 -top-8 text-[7.5rem] text-white/5 sm:-right-10 sm:-top-10 sm:text-[9rem]" aria-hidden="true">
           <i className="fa-solid fa-keyboard"></i>
         </div>
         <div className="relative max-w-3xl">
-          <span className="inline-flex rounded-full bg-white/15 px-3 py-1 text-xs font-bold uppercase tracking-wider text-blue-100">Typing practice</span>
-          <h1 className="mt-4 text-3xl font-black leading-tight sm:text-5xl">Typing tools for every step of your preparation</h1>
-          <p className="mt-4 max-w-2xl text-sm leading-relaxed text-blue-100 sm:text-lg">
+          <span className="inline-flex rounded-full bg-white/15 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-blue-100 sm:text-xs">RV Typing</span>
+          <h1 className="mt-2.5 text-2xl font-black leading-tight sm:text-3xl lg:text-4xl">RV Typing — tools for every step of your preparation</h1>
+          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-blue-100 sm:text-base">
             Practice, prepare for typing exams, learn a new layout, or use the tools already available on Sarkari Selection.
           </p>
-          <div className="mt-6 flex flex-wrap gap-3">
-            <Link href="/typing-test" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-amber-400 px-5 py-3 text-sm font-extrabold text-blue-950 shadow hover:bg-amber-300">
+          <div className="mt-4 flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:gap-3">
+            <Link href="/typing-test" className="inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-xl bg-amber-400 px-4 py-2 text-xs font-extrabold text-blue-950 shadow-md transition-all duration-200 hover:-translate-y-0.5 hover:bg-amber-300 hover:shadow-lg active:translate-y-0 active:scale-[0.98] sm:w-auto sm:px-5 sm:py-2.5 sm:text-sm">
               <i className="fa-solid fa-play" aria-hidden="true"></i> Start a typing test
             </Link>
-            <Link href="/" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-white/40 bg-white/10 px-5 py-3 text-sm font-bold text-white hover:bg-white/20">
+            <Link href="/" className="inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-xl border border-white/40 bg-white/10 px-4 py-2 text-xs font-bold text-white transition-all duration-200 hover:-translate-y-0.5 hover:bg-white/20 hover:border-white/60 active:translate-y-0 active:scale-[0.98] sm:w-auto sm:px-5 sm:py-2.5 sm:text-sm">
               <i className="fa-solid fa-briefcase" aria-hidden="true"></i> Sarkari Selection jobs portal
             </Link>
           </div>
@@ -79,20 +85,20 @@ export default function TypingHubPage() {
       </section>
 
       <section aria-labelledby="typing-tools-heading">
-        <div className="mb-5">
-          <h2 id="typing-tools-heading" className="text-2xl font-black text-slate-900 sm:text-3xl">Explore typing features</h2>
-          <p className="mt-1 text-sm text-slate-600">All current practice tools are collected here for quick access.</p>
+        <div className="mb-3 sm:mb-4">
+          <h2 id="typing-tools-heading" className="text-xl font-black text-slate-900 sm:text-2xl">Explore typing features</h2>
+          <p className="mt-0.5 text-xs text-slate-600 sm:text-sm">All current practice tools are collected here for quick access.</p>
         </div>
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-3.5 lg:grid-cols-3 lg:gap-4">
           {features.map((feature) => (
-            <Link key={feature.href} href={feature.href} className="group flex min-h-40 items-start gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-lg sm:p-6">
-              <span className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl text-lg transition group-hover:text-white ${colorClasses[feature.color]}`}>
+            <Link key={feature.href} href={feature.href} className="group flex h-full items-start gap-3.5 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition-all duration-200 hover:-translate-y-1 hover:border-blue-300 hover:shadow-lg active:translate-y-0 active:scale-[0.99] sm:p-5">
+              <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-base transition-all duration-200 group-hover:scale-105 group-hover:text-white sm:h-12 sm:w-12 sm:text-lg ${colorClasses[feature.color]}`}>
                 <i className={`fa-solid ${feature.icon}`} aria-hidden="true"></i>
               </span>
-              <span className="min-w-0">
-                <span className="block text-lg font-extrabold text-slate-900">{feature.title}</span>
-                <span className="mt-1 block text-sm leading-relaxed text-slate-600">{feature.description}</span>
-                <span className="mt-3 inline-flex items-center gap-2 text-sm font-bold text-blue-700">Open feature <i className="fa-solid fa-arrow-right text-xs transition group-hover:translate-x-1" aria-hidden="true"></i></span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-base font-extrabold text-slate-900 sm:text-lg">{feature.title}</span>
+                <span className="mt-1 block text-xs leading-relaxed text-slate-600 sm:text-sm">{feature.description}</span>
+                <span className="mt-2.5 inline-flex items-center gap-1.5 text-xs font-bold text-blue-700 sm:text-sm">Open feature <i className="fa-solid fa-arrow-right text-[11px] transition group-hover:translate-x-1" aria-hidden="true"></i></span>
               </span>
             </Link>
           ))}

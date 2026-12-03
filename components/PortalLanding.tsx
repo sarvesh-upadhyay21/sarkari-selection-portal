@@ -46,7 +46,7 @@ function PortalHeader({ onSearch }: { onSearch: (query: string) => void }) {
 
   const links = [
     { label: "Home", href: "/", icon: "fa-house", active: true },
-    { label: "Typing Hub", href: "/typing", icon: "fa-keyboard", typing: true },
+    { label: "RV Typing", href: "/typing", icon: "fa-keyboard", typing: true },
     { label: "Latest Jobs", href: "/#latest-jobs", icon: "fa-briefcase" },
     { label: "Admit Cards", href: "/#admit-cards", icon: "fa-address-card" },
     { label: "Results", href: "/#results", icon: "fa-trophy" },
@@ -77,25 +77,33 @@ function PortalHeader({ onSearch }: { onSearch: (query: string) => void }) {
 
       <nav className="bg-gradient-to-r from-blue-900 via-blue-800 to-blue-950 text-white shadow-md" aria-label="Main navigation">
         <div className="mx-auto flex max-w-7xl flex-col gap-1.5 px-4 py-1.5 sm:px-6 lg:flex-row lg:items-center lg:gap-2.5 lg:px-8">
-          <div className="flex min-w-0 items-center gap-1.5 lg:flex-1">
+          <div className="flex min-w-0 items-center gap-1 lg:flex-1">
             <div className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden py-0.5">
             {links.map((link) => (
               <Link
                 key={link.label}
                 href={link.href}
-                className={`flex h-8 shrink-0 items-center gap-1.5 rounded-full px-2.5 text-xs font-bold transition whitespace-nowrap xl:px-3 ${
+                className={`group flex h-8 shrink-0 items-center gap-1.5 rounded-full px-2.5 text-xs font-bold transition whitespace-nowrap lg:px-2 lg:text-[11.5px] xl:px-3 xl:text-xs ${
                   link.active
                     ? "bg-amber-300 text-blue-950 font-black shadow-sm"
                     : link.typing
-                      ? "bg-gradient-to-r from-emerald-500 to-green-600 text-white font-black shadow-sm ring-1 ring-emerald-300/60 hover:from-emerald-400 hover:to-green-500"
+                      ? "rv-interactive-btn bg-gradient-to-r from-emerald-500 via-green-500 to-amber-500 text-white font-black shadow-md"
                       : "text-white/95 hover:bg-white/15"
                 }`}
               >
-                <i className={`fa-solid ${link.icon}`} aria-hidden="true"></i>{link.label}
+                <i className={`fa-solid ${link.icon} ${link.typing ? "transition-transform duration-200 group-hover:scale-110 group-hover:-rotate-6" : ""}`} aria-hidden="true"></i>
+                <span>{link.label}</span>
+                {link.typing && (
+                  <span className="relative flex h-2 w-2" aria-hidden="true">
+                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-amber-200 opacity-90"></span>
+                    <span className="relative inline-flex h-2 w-2 rounded-full bg-amber-300"></span>
+                  </span>
+                )}
               </Link>
             ))}
+            </div>
             <div ref={moreRef} className="relative shrink-0">
-              <button type="button" onClick={() => setMoreOpen((value) => !value)} aria-expanded={moreOpen} className="flex h-8 items-center gap-1.5 rounded-full px-2.5 text-xs font-bold text-white hover:bg-white/15 whitespace-nowrap xl:px-3">
+              <button type="button" onClick={() => setMoreOpen((value) => !value)} aria-expanded={moreOpen} className="flex h-8 items-center gap-1.5 rounded-full px-2 text-xs font-bold text-white hover:bg-white/15 whitespace-nowrap lg:text-[11.5px] xl:px-3 xl:text-xs">
                 More <i className={`fa-solid fa-chevron-down text-[10px] transition-transform ${moreOpen ? "rotate-180" : ""}`} aria-hidden="true"></i>
               </button>
               {moreOpen && <div className="absolute right-0 top-full z-30 mt-2 w-52 rounded-xl border border-slate-200 bg-white p-1.5 text-slate-800 shadow-xl">
@@ -103,14 +111,12 @@ function PortalHeader({ onSearch }: { onSearch: (query: string) => void }) {
                 <Link href="/#important" onClick={() => setMoreOpen(false)} className="block rounded-lg px-3 py-2 text-sm font-semibold hover:bg-blue-50">Important</Link>
                 <Link href="/#outsourcing" onClick={() => setMoreOpen(false)} className="block rounded-lg px-3 py-2 text-sm font-semibold hover:bg-blue-50">Outsourcing / Offline Jobs</Link>
                 <Link href="/#certificate" onClick={() => setMoreOpen(false)} className="block rounded-lg px-3 py-2 text-sm font-semibold hover:bg-blue-50">Certificates</Link>
-                <Link href="/typing" onClick={() => setMoreOpen(false)} className="block rounded-lg px-3 py-2 text-sm font-semibold text-blue-800 hover:bg-blue-50">Typing Practice</Link>
                 <Link href="/tools" onClick={() => setMoreOpen(false)} className="block rounded-lg px-3 py-2 text-sm font-semibold hover:bg-blue-50">Typing Tools</Link>
               </div>}
             </div>
-            </div>
             <button type="button" onClick={() => setSearchOpen((open) => !open)} aria-label={searchOpen ? "Close search" : "Open search"} aria-expanded={searchOpen} className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-blue-600 text-white hover:bg-blue-500 lg:hidden"><i className={`fa-solid ${searchOpen ? "fa-xmark" : "fa-magnifying-glass"}`} aria-hidden="true"></i></button>
           </div>
-          <form onSubmit={submit} role="search" className={`${searchOpen ? "flex" : "hidden"} min-w-0 shrink-0 overflow-hidden rounded-full bg-white shadow-sm lg:flex lg:w-48 xl:w-60`}>
+          <form onSubmit={submit} role="search" className={`${searchOpen ? "flex" : "hidden"} min-w-0 shrink-0 overflow-hidden rounded-full bg-white shadow-sm lg:flex lg:w-44 xl:w-60`}>
             <label htmlFor="portal-search" className="sr-only">Search jobs and updates</label>
             <input id="portal-search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search jobs, results, admit cards..." className="min-w-0 flex-1 bg-transparent px-3.5 py-1.5 text-xs text-slate-800 outline-none placeholder:text-slate-500" />
             <button type="submit" aria-label="Search updates" className="flex w-9 shrink-0 items-center justify-center bg-blue-600 text-white hover:bg-blue-500"><i className="fa-solid fa-magnifying-glass text-xs" aria-hidden="true"></i></button>
@@ -201,14 +207,13 @@ export default function PortalLanding() {
           <div className="relative mx-auto grid max-w-7xl items-center gap-6 px-4 py-4 sm:px-6 sm:py-5 lg:grid-cols-[1.12fr_0.88fr] lg:gap-8 lg:px-8 lg:py-5">
             <div className="max-w-3xl">
               <span className="inline-flex rounded-full bg-blue-100 px-3 py-1 text-xs font-bold text-blue-900">Welcome to</span>
-              <h1 className="mt-1.5 text-3xl font-black leading-[1.05] tracking-tight text-blue-950 sm:text-4xl lg:text-[2.75rem] xl:text-5xl">Sarkari<span className="text-blue-600">Selection</span><sup className="ml-1 align-top text-sm text-blue-700 sm:text-base">™</sup></h1>
+              <h1 className="mt-1.5 text-[1.85rem] font-black leading-[1.05] tracking-tight text-blue-950 sm:text-4xl lg:text-[2.75rem] xl:text-5xl">Sarkari<span className="text-blue-600">Selection</span><sup className="ml-1 align-top text-sm text-blue-700 sm:text-base">™</sup></h1>
               <p className="mt-2 max-w-xl text-sm font-medium leading-snug text-blue-950 sm:text-base">Get the latest Sarkari Result, Government Jobs, Admit Card, Exam Results, Syllabus, Answer Key and more — all in one place.</p>
               <div className="mt-2.5 flex flex-wrap gap-x-4 gap-y-1 text-xs font-bold text-blue-950 sm:text-[13px]">
                 {["100% Genuine Info", "Fast Updates", "Easy Access", "Trusted by Millions"].map((value) => <span key={value} className="inline-flex items-center gap-1.5"><i className="fa-solid fa-circle-check text-emerald-600" aria-hidden="true"></i>{value}</span>)}
               </div>
-              <div className="mt-3.5 flex flex-wrap items-center gap-2.5">
-                <Link href="/typing-test" className="inline-flex min-h-10 items-center gap-2.5 rounded-full bg-gradient-to-r from-green-600 to-green-700 px-5 py-2 text-sm font-extrabold text-white shadow-md transition hover:-translate-y-0.5 hover:shadow-lg sm:text-[15px]"><i className="fa-solid fa-keyboard text-base" aria-hidden="true"></i>Explore Typing Practice <i className="fa-solid fa-arrow-right text-xs" aria-hidden="true"></i></Link>
-                <Link href="/typing" className="inline-flex min-h-10 items-center gap-2 rounded-full bg-amber-300 px-4 py-2 text-sm font-black text-blue-950 shadow-md ring-1 ring-amber-400/80 transition hover:-translate-y-0.5 hover:bg-amber-400 hover:shadow-lg sm:text-[15px]"><i className="fa-solid fa-layer-group text-sm" aria-hidden="true"></i>Typing Hub</Link>
+              <div className="mt-3.5 flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-2.5">
+                <Link href="/typing-test" className="inline-flex min-h-10 w-full items-center justify-center gap-2.5 rounded-full bg-gradient-to-r from-green-600 to-green-700 px-5 py-2 text-sm font-extrabold text-white shadow-md transition hover:-translate-y-0.5 hover:shadow-lg sm:w-auto sm:text-[15px]"><i className="fa-solid fa-keyboard text-base" aria-hidden="true"></i>Explore Typing Practice <i className="fa-solid fa-arrow-right text-xs" aria-hidden="true"></i></Link>
               </div>
             </div>
 

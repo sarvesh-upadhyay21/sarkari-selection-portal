@@ -8,7 +8,7 @@ India's Government Jobs, Exam Results & Multilingual Typing Exam Platform built 
 
 - **Government Jobs & Updates Portal (`/`)**: Live categorized updates for **Results**, **Admit Cards**, **Latest Jobs**, **Answer Keys**, **Syllabus**, **Admissions**, **Important**, **Outsourcing / Offline Jobs**, and **Certificates**, with search filtering and **Quick Links**.
 - **Notification Detail Pages (`/post/[slug]`)**: Detailed post views parsed and cached via `/api/post-detail` with print-friendly formatting.
-- **Typing Hub (`/typing`)**: Central dashboard connecting all typing practice modes and tools.
+- **RV Typing (`/typing`)**: Central dashboard connecting all typing practice modes and tools.
 - **Typing Speed Tests (`/typing-test`)**: Timed typing practice in **English**, **Hindi**, **Punjabi**, and **Marathi** with live WPM/accuracy metrics and fullscreen exam view.
 - **Exam Mode (`/exam-mode`)**: Recruitment exam pattern simulations (SSC, High Court, Banking, State Govt) and full government update browsing.
 - **Typing Tutor (`/typing-tutor`)**: Step-by-step guided lessons for **English**, **KrutiDev Hindi**, and **Mangal Inscript** layouts.
@@ -81,7 +81,7 @@ pnpm lint
 | --- | --- |
 | `/` | Homepage (Jobs Portal, Hero, Quick Links, Categorized Updates) |
 | `/home` | Typing Suite Overview & Testimonials |
-| `/typing` | Typing Hub |
+| `/typing` | RV Typing |
 | `/typing-test` | Multilingual Typing Speed Test |
 | `/exam-mode` | Government Exam Simulation & Updates Browser |
 | `/typing-tutor` | Guided Typing Lessons (English, KrutiDev, Mangal Inscript) |
@@ -114,7 +114,7 @@ pnpm lint
 │   ├── home/                # Typing suite overview page
 │   ├── post/[slug]/         # Dynamic notification detail page
 │   ├── tools/               # Converter, virtual keyboard & translator
-│   ├── typing/              # Typing Hub landing page
+│   ├── typing/              # RV Typing landing page
 │   ├── typing-test/         # Timed multilingual typing test
 │   ├── typing-tutor/        # Guided typing tutor
 │   ├── word-blaster/        # Arcade typing game

@@ -44,7 +44,7 @@ export default function SiteNavbar({ authButtonText, onOpenAuth }: SiteNavbarPro
   }, []);
 
   const navItemClass = (active: boolean) =>
-    `px-2.5 py-2 rounded-lg text-[13px] font-bold transition-all flex items-center gap-1.5 whitespace-nowrap ${
+    `px-2 xl:px-2.5 py-1.5 rounded-lg text-xs xl:text-[13px] font-bold transition-all flex items-center gap-1.5 whitespace-nowrap ${
       active
         ? "bg-amber-300 text-blue-950 shadow-sm ring-1 ring-amber-200"
         : "text-white/90 hover:text-white hover:bg-white/10"
@@ -60,15 +60,15 @@ export default function SiteNavbar({ authButtonText, onOpenAuth }: SiteNavbarPro
       ref={navRef}
       className="bg-gradient-to-r from-[#1e3a8a] via-[#1d4ed8] to-[#1e40af] text-white shadow-md border-b border-blue-950/30 sticky top-0 z-40"
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16 gap-4">
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+        <div className="flex items-center justify-between h-14 sm:h-[60px] gap-2 sm:gap-3">
           {/* Logo & Brand */}
-          <Link href="/" className="flex items-center gap-2.5 cursor-pointer min-w-0 group shrink-0">
+          <Link href="/" className="flex items-center gap-2 sm:gap-2.5 cursor-pointer min-w-0 group shrink-0">
             <svg
-              width="38"
-              height="38"
-              style={{ width: "38px", height: "38px", minWidth: "38px", maxWidth: "38px", flexShrink: 0 }}
-              className="w-9 h-9 shrink-0 drop-shadow group-hover:scale-105 transition-transform"
+              width="36"
+              height="36"
+              style={{ width: "36px", height: "36px", minWidth: "36px", maxWidth: "36px", flexShrink: 0 }}
+              className="w-8 h-8 sm:w-9 sm:h-9 shrink-0 drop-shadow group-hover:scale-105 transition-transform"
               viewBox="0 0 100 100"
               fill="none"
               xmlns="http://www.w3.org/2000/svg"
@@ -88,25 +88,38 @@ export default function SiteNavbar({ authButtonText, onOpenAuth }: SiteNavbarPro
               </text>
             </svg>
             <div className="min-w-0">
-              <span className="block truncate text-base sm:text-lg font-black tracking-tight text-white whitespace-nowrap uppercase">
+              <span className="block truncate text-sm sm:text-base xl:text-lg font-black tracking-tight text-white whitespace-nowrap uppercase">
                 Sarkari <span className="text-amber-400">Selection</span>
               </span>
-              <span className="hidden sm:block text-[10px] font-semibold tracking-wider text-blue-200 uppercase leading-none">
+              <span className="hidden sm:block lg:hidden xl:block text-[10px] font-semibold tracking-wider text-blue-200 uppercase leading-none">
                 Jobs &amp; Typing Portal
               </span>
             </div>
           </Link>
 
           {/* Desktop Navigation Menu */}
-          <nav className="hidden xl:flex items-center gap-1 shrink-0" aria-label="Primary navigation">
+          <nav className="hidden lg:flex items-center gap-0.5 xl:gap-1 shrink-0" aria-label="Primary navigation">
             <Link href="/" className={navItemClass(isHome)}>
               <i className="fa-solid fa-house text-xs"></i>
               <span>Jobs Portal</span>
             </Link>
 
-            <Link href="/typing" className={navItemClass(isTypingHub)}>
-              <i className="fa-solid fa-keyboard text-xs"></i>
-              <span>Typing Hub</span>
+            <Link
+              href="/typing"
+              className={`group px-2.5 xl:px-3 py-1.5 rounded-lg text-xs xl:text-[13px] font-black transition-all flex items-center gap-1.5 whitespace-nowrap ${
+                isTypingHub
+                  ? "bg-amber-300 text-blue-950 shadow-sm ring-1 ring-amber-200"
+                  : "rv-interactive-btn bg-gradient-to-r from-emerald-500 via-green-500 to-amber-500 text-white shadow-md"
+              }`}
+            >
+              <i className={`fa-solid fa-keyboard text-xs ${!isTypingHub ? "transition-transform duration-200 group-hover:scale-110 group-hover:-rotate-6" : ""}`}></i>
+              <span>RV Typing</span>
+              {!isTypingHub && (
+                <span className="relative flex h-2 w-2" aria-hidden="true">
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-amber-200 opacity-90"></span>
+                  <span className="relative inline-flex h-2 w-2 rounded-full bg-amber-300"></span>
+                </span>
+              )}
             </Link>
 
             {/* Typing Test Dropdown */}
@@ -280,10 +293,10 @@ export default function SiteNavbar({ authButtonText, onOpenAuth }: SiteNavbarPro
           </nav>
 
           {/* Auth & Mobile Toggle */}
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <button
               onClick={() => onOpenAuth("pricing")}
-              className="bg-amber-400 hover:bg-amber-300 text-slate-950 font-black px-3 sm:px-4 py-2 min-h-[40px] rounded-xl text-xs sm:text-sm shadow-sm hover:shadow transition flex items-center gap-1.5 whitespace-nowrap"
+              className="bg-amber-400 hover:bg-amber-300 text-slate-950 font-black px-2.5 sm:px-3.5 py-1.5 sm:py-2 min-h-[36px] sm:min-h-[40px] rounded-xl text-xs sm:text-sm shadow-sm hover:shadow transition flex items-center gap-1.5 whitespace-nowrap"
             >
               <i className="fa-solid fa-crown text-amber-800"></i>
               <span>{authButtonText}</span>
@@ -291,11 +304,11 @@ export default function SiteNavbar({ authButtonText, onOpenAuth }: SiteNavbarPro
 
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="xl:hidden text-white focus:outline-none p-2 min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl hover:bg-white/10 transition"
+              className="lg:hidden text-white focus:outline-none p-2 min-h-[40px] min-w-[40px] flex items-center justify-center rounded-xl hover:bg-white/10 transition"
               aria-label="Toggle Navigation Menu"
               aria-expanded={mobileMenuOpen}
             >
-              <i className={`fa-solid ${mobileMenuOpen ? "fa-xmark" : "fa-bars"} text-xl`}></i>
+              <i className={`fa-solid ${mobileMenuOpen ? "fa-xmark" : "fa-bars"} text-lg sm:text-xl`}></i>
             </button>
           </div>
         </div>
@@ -303,7 +316,7 @@ export default function SiteNavbar({ authButtonText, onOpenAuth }: SiteNavbarPro
 
       {/* Mobile Nav Drawer */}
       {mobileMenuOpen && (
-        <div className="xl:hidden bg-[#172554] border-t border-blue-800/80 px-4 pt-3 pb-6 space-y-1.5 shadow-xl max-h-[calc(100dvh-4rem)] overflow-y-auto">
+        <div className="lg:hidden bg-[#172554] border-t border-blue-800/80 px-4 pt-3 pb-6 space-y-1.5 shadow-xl max-h-[calc(100dvh-3.5rem)] overflow-y-auto">
           <Link href="/" onClick={() => setMobileMenuOpen(false)} className={mobileItemClass(isHome)}>
             <i className="fa-solid fa-house w-5 text-center"></i>
             <span>Jobs Portal</span>
@@ -311,7 +324,7 @@ export default function SiteNavbar({ authButtonText, onOpenAuth }: SiteNavbarPro
 
           <Link href="/typing" onClick={() => setMobileMenuOpen(false)} className={mobileItemClass(isTypingHub)}>
             <i className="fa-solid fa-keyboard w-5 text-center"></i>
-            <span>Typing Hub</span>
+            <span>RV Typing</span>
           </Link>
 
           <Link href="/typing-test" onClick={() => setMobileMenuOpen(false)} className={mobileItemClass(isTypingTest)}>
