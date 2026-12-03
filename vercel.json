@@ -1,0 +1,8 @@
+{
+  "crons": [
+    {
+      "path": "/api/sync-sarkari",
+      "schedule": "0 0 * * *"
+    }
+  ]
+}

@@ -1,0 +1,255 @@
+"use client";
+
+import React, { FormEvent, useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
+import { IPortalItem, PortalDataResponse, getItemSlug } from "@/lib/typingData";
+
+const quickColors = [
+  "from-rose-500 to-rose-700",
+  "from-orange-500 to-orange-600",
+  "from-purple-500 to-purple-700",
+  "from-blue-500 to-blue-700",
+  "from-green-600 to-green-700",
+  "from-cyan-600 to-cyan-700",
+  "from-red-800 to-red-950",
+  "from-violet-600 to-indigo-700",
+];
+
+function PortalHeader({ onSearch }: { onSearch: (query: string) => void }) {
+  const [query, setQuery] = useState("");
+  const [moreOpen, setMoreOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const moreRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (moreRef.current && !moreRef.current.contains(event.target as Node)) {
+        setMoreOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
+    onSearch(query.trim());
+    document.getElementById("latest-updates")?.scrollIntoView({ behavior: "smooth" });
+  };
+
+  const todayFormatted = new Date().toLocaleDateString("en-IN", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+    timeZone: "Asia/Kolkata",
+  });
+
+  const links = [
+    { label: "Home", href: "/", icon: "fa-house", active: true },
+    { label: "Typing Hub", href: "/typing", icon: "fa-keyboard", typing: true },
+    { label: "Latest Jobs", href: "/#latest-jobs", icon: "fa-briefcase" },
+    { label: "Admit Cards", href: "/#admit-cards", icon: "fa-address-card" },
+    { label: "Results", href: "/#results", icon: "fa-trophy" },
+    { label: "Admissions", href: "/#admissions", icon: "fa-graduation-cap" },
+    { label: "Syllabus", href: "/#syllabus", icon: "fa-book-open" },
+    { label: "Answer Keys", href: "/#answer-keys", icon: "fa-file-lines" },
+  ];
+
+  return (
+    <header className="bg-white sticky top-0 z-40 shadow-sm">
+      <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-2.5 sm:px-6 lg:px-8 lg:py-3">
+        <Link href="/" className="flex min-w-0 items-center gap-2.5 sm:gap-3" aria-label="Sarkari Selection home">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-blue-900 via-blue-800 to-amber-500 text-lg font-black text-white shadow-md sm:h-12 sm:w-12 sm:text-xl">SS</span>
+          <span className="min-w-0">
+            <span className="block truncate text-lg font-black leading-tight tracking-tight text-blue-950 sm:text-2xl">Sarkari<span className="text-blue-600">Selection</span><sup className="ml-0.5 text-[10px] text-blue-700 sm:text-xs">™</sup></span>
+            <span className="hidden text-xs font-semibold text-slate-600 sm:block sm:text-sm">Latest Government Jobs, Results &amp; Typing Portal</span>
+          </span>
+        </Link>
+        <div className="hidden items-center gap-6 text-right md:flex">
+          <div className="flex items-center gap-3 text-blue-950">
+            <i className="fa-regular fa-calendar-days text-2xl text-blue-700" aria-hidden="true"></i>
+            <span className="text-xs font-bold leading-tight">Today<br /><span className="text-sm">{todayFormatted}</span></span>
+          </div>
+          <span className="h-9 border-l border-blue-200"></span>
+          <span className="rotate-[-3deg] text-sm font-black italic leading-tight text-blue-950">Your Success<br />Our Priority<span className="mt-1 block h-1 w-16 rounded-full bg-amber-500"></span></span>
+        </div>
+      </div>
+
+      <nav className="bg-gradient-to-r from-blue-900 via-blue-800 to-blue-950 text-white shadow-md" aria-label="Main navigation">
+        <div className="mx-auto flex max-w-7xl flex-col gap-2 px-4 py-2 sm:px-6 lg:flex-row lg:items-center lg:gap-3 lg:px-8">
+          <div className="flex min-w-0 items-center gap-1.5 lg:flex-1">
+            <div className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden py-0.5">
+            {links.map((link) => (
+              <Link key={link.label} href={link.href} className={`flex min-h-9 shrink-0 items-center gap-1.5 rounded-full px-3 text-xs font-bold transition sm:text-[13px] whitespace-nowrap ${link.active ? "bg-amber-300 text-blue-950 font-black shadow-sm" : "text-white/95 hover:bg-white/15"}`}>
+                <i className={`fa-solid ${link.icon}`} aria-hidden="true"></i>{link.label}
+              </Link>
+            ))}
+            <div ref={moreRef} className="relative shrink-0">
+              <button type="button" onClick={() => setMoreOpen((value) => !value)} aria-expanded={moreOpen} className="flex min-h-9 items-center gap-1.5 rounded-full px-3 text-xs font-bold text-white hover:bg-white/15 sm:text-[13px] whitespace-nowrap">
+                More <i className={`fa-solid fa-chevron-down text-[10px] transition-transform ${moreOpen ? "rotate-180" : ""}`} aria-hidden="true"></i>
+              </button>
+              {moreOpen && <div className="absolute right-0 top-full z-30 mt-2 w-52 rounded-xl border border-slate-200 bg-white p-1.5 text-slate-800 shadow-xl">
+                <Link href="/exam-mode" onClick={() => setMoreOpen(false)} className="block rounded-lg px-3 py-2 text-sm font-semibold hover:bg-blue-50">All Updates</Link>
+                <Link href="/#important" onClick={() => setMoreOpen(false)} className="block rounded-lg px-3 py-2 text-sm font-semibold hover:bg-blue-50">Important</Link>
+                <Link href="/#outsourcing" onClick={() => setMoreOpen(false)} className="block rounded-lg px-3 py-2 text-sm font-semibold hover:bg-blue-50">Outsourcing / Offline Jobs</Link>
+                <Link href="/#certificate" onClick={() => setMoreOpen(false)} className="block rounded-lg px-3 py-2 text-sm font-semibold hover:bg-blue-50">Certificates</Link>
+                <Link href="/typing" onClick={() => setMoreOpen(false)} className="block rounded-lg px-3 py-2 text-sm font-semibold text-blue-800 hover:bg-blue-50">Typing Practice</Link>
+                <Link href="/tools" onClick={() => setMoreOpen(false)} className="block rounded-lg px-3 py-2 text-sm font-semibold hover:bg-blue-50">Typing Tools</Link>
+              </div>}
+            </div>
+            </div>
+            <button type="button" onClick={() => setSearchOpen((open) => !open)} aria-label={searchOpen ? "Close search" : "Open search"} aria-expanded={searchOpen} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-blue-600 text-white hover:bg-blue-500 lg:hidden"><i className={`fa-solid ${searchOpen ? "fa-xmark" : "fa-magnifying-glass"}`} aria-hidden="true"></i></button>
+          </div>
+          <form onSubmit={submit} role="search" className={`${searchOpen ? "flex" : "hidden"} min-w-0 flex-1 overflow-hidden rounded-full bg-white shadow-sm lg:flex lg:max-w-xs xl:max-w-sm`}>
+            <label htmlFor="portal-search" className="sr-only">Search jobs and updates</label>
+            <input id="portal-search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search jobs, results, admit cards..." className="min-w-0 flex-1 bg-transparent px-4 py-2 text-xs text-slate-800 outline-none placeholder:text-slate-500 sm:text-sm" />
+            <button type="submit" aria-label="Search updates" className="flex w-10 shrink-0 items-center justify-center bg-blue-600 text-white hover:bg-blue-500"><i className="fa-solid fa-magnifying-glass" aria-hidden="true"></i></button>
+          </form>
+        </div>
+      </nav>
+    </header>
+  );
+}
+
+function UpdateList({ title, icon, color, items, id, query, loading }: {
+  title: string; icon: string; color: string; items: IPortalItem[]; id: string; query: string; loading: boolean;
+}) {
+  const colorClasses: Record<string, { border: string; header: string; dot: string }> = {
+    blue: { border: "border-blue-200", header: "bg-blue-600", dot: "bg-blue-600" },
+    orange: { border: "border-orange-200", header: "bg-orange-500", dot: "bg-orange-500" },
+    green: { border: "border-green-200", header: "bg-green-600", dot: "bg-green-600" },
+    purple: { border: "border-purple-200", header: "bg-purple-600", dot: "bg-purple-600" },
+    indigo: { border: "border-indigo-200", header: "bg-indigo-600", dot: "bg-indigo-600" },
+    cyan: { border: "border-cyan-200", header: "bg-cyan-600", dot: "bg-cyan-600" },
+    amber: { border: "border-amber-200", header: "bg-amber-500", dot: "bg-amber-600" },
+    teal: { border: "border-teal-200", header: "bg-teal-600", dot: "bg-teal-600" },
+    red: { border: "border-red-200", header: "bg-red-700", dot: "bg-red-700" },
+  };
+  const palette = colorClasses[color] || colorClasses.blue;
+  const visibleItems = useMemo(() => {
+    const filtered = query ? items.filter((item) => item.title.toLowerCase().includes(query.toLowerCase())) : items;
+    return filtered.slice(0, 15);
+  }, [items, query]);
+  return (
+    <section id={id} className={`flex min-w-0 scroll-mt-32 flex-col overflow-hidden rounded-2xl border ${palette.border} bg-white shadow-md`}>
+      <div className={`flex items-center justify-between gap-2 ${palette.header} px-4 py-3 text-white sm:px-5`}>
+        <h3 className="flex min-w-0 items-center gap-2.5 truncate text-base font-black sm:text-lg"><i className={`fa-solid ${icon}`} aria-hidden="true"></i>{title}</h3>
+        <Link href="/exam-mode" className="shrink-0 rounded-full bg-white px-3 py-1.5 text-[11px] font-extrabold text-slate-800 hover:bg-slate-100">View All <span aria-hidden="true">→</span></Link>
+      </div>
+      <ul className="min-h-56 flex-1 space-y-2.5 p-4 sm:p-5">
+        {loading ? <li className="text-sm text-slate-500">Loading updates…</li> : visibleItems.length ? visibleItems.map((item) => (
+          <li key={`${id}-${getItemSlug(item)}`} className="flex items-start gap-2.5 text-sm leading-snug">
+            <span className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${palette.dot}`}></span>
+            <Link href={`/post/${getItemSlug(item)}`} className="font-semibold text-blue-900 underline decoration-blue-800/80 underline-offset-2 hover:text-blue-600">{item.title}</Link>
+          </li>
+        )) : <li className="text-sm text-slate-500">{query ? "No updates match your search." : "No updates available right now."}</li>}
+      </ul>
+    </section>
+  );
+}
+
+export default function PortalLanding() {
+  const [data, setData] = useState<PortalDataResponse | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [query, setQuery] = useState("");
+
+  useEffect(() => {
+    fetch("/api/sarkari-updates")
+      .then((response) => response.json())
+      .then((json: PortalDataResponse) => setData(json.success ? json : null))
+      .catch(() => setData(null))
+      .finally(() => setLoading(false));
+  }, []);
+
+  const categories = data?.snapshot?.categories;
+  const groups = [
+    { title: "Results", icon: "fa-trophy", color: "blue", items: categories?.result || [], id: "results" },
+    { title: "Admit Cards", icon: "fa-address-card", color: "orange", items: categories?.admitCard || [], id: "admit-cards" },
+    { title: "Latest Jobs", icon: "fa-briefcase", color: "green", items: categories?.latestJob || [], id: "latest-jobs" },
+  ];
+  const moreGroups = [
+    { title: "Answer Keys", icon: "fa-file-circle-check", color: "purple", items: categories?.answerKey || [], id: "answer-keys" },
+    { title: "Syllabus", icon: "fa-book-open", color: "indigo", items: categories?.syllabus || [], id: "syllabus" },
+    { title: "Admission", icon: "fa-graduation-cap", color: "cyan", items: categories?.admission || [], id: "admissions" },
+  ];
+  const additionalGroups = [
+    { title: "Important", icon: "fa-circle-info", color: "amber", items: categories?.important || [], id: "important" },
+    { title: "Outsourcing / Offline Jobs", icon: "fa-building", color: "teal", items: categories?.outsourcing || [], id: "outsourcing" },
+    { title: "Certificate", icon: "fa-certificate", color: "red", items: categories?.certificate || [], id: "certificate" },
+  ];
+  const hotUpdates = data?.snapshot?.hotUpdates?.length
+    ? data.snapshot.hotUpdates
+    : [...(categories?.latestJob || []), ...(categories?.admitCard || []), ...(categories?.result || [])];
+  const quickLinks = query ? hotUpdates.filter((item) => item.title.toLowerCase().includes(query.toLowerCase())) : hotUpdates;
+
+  return (
+    <div className="min-h-screen bg-white text-slate-900">
+      <PortalHeader onSearch={setQuery} />
+      <main>
+        <section className="relative overflow-hidden bg-gradient-to-r from-sky-50 via-white to-blue-50">
+          <div className="pointer-events-none absolute -right-20 top-4 h-80 w-[58%] rounded-[50%] bg-blue-100/60 blur-2xl" aria-hidden="true"></div>
+          <div className="relative mx-auto grid max-w-7xl items-center gap-8 px-4 py-8 sm:px-6 sm:py-10 lg:grid-cols-[1.1fr_0.9fr] lg:px-8 lg:py-12">
+            <div className="max-w-3xl">
+              <span className="inline-flex rounded-full bg-blue-100 px-4 py-1.5 text-sm font-bold text-blue-900">Welcome to</span>
+              <h1 className="mt-2 text-4xl font-black leading-none tracking-tight text-blue-950 sm:text-5xl lg:text-6xl">Sarkari<span className="text-blue-600">Selection</span><sup className="ml-1 align-top text-sm text-blue-700 sm:text-lg">™</sup></h1>
+              <p className="mt-3 max-w-2xl text-base font-medium leading-relaxed text-blue-950 sm:text-lg">Get the latest Sarkari Result, Government Jobs, Admit Card, Exam Results, Syllabus, Answer Key and more — all in one place.</p>
+              <div className="mt-3 flex flex-wrap gap-x-4 gap-y-2 text-xs font-bold text-blue-950 sm:text-sm">
+                {["100% Genuine Info", "Fast Updates", "Easy Access", "Trusted by Millions"].map((value) => <span key={value} className="inline-flex items-center gap-1.5"><i className="fa-solid fa-circle-check text-emerald-600" aria-hidden="true"></i>{value}</span>)}
+              </div>
+              <Link href="/typing" className="mt-5 inline-flex min-h-11 items-center gap-3 rounded-full bg-gradient-to-r from-green-600 to-green-700 px-6 py-2.5 text-sm font-extrabold text-white shadow-lg transition hover:-translate-y-0.5 hover:shadow-xl sm:text-base"><i className="fa-solid fa-keyboard text-lg" aria-hidden="true"></i>Explore Typing Practice <i className="fa-solid fa-arrow-right" aria-hidden="true"></i></Link>
+            </div>
+
+            <div className="relative mx-auto hidden h-[250px] w-full max-w-[600px] items-center justify-center lg:flex xl:h-[280px]" aria-hidden="true">
+              <div className="absolute h-[85%] w-[95%] rounded-[50%] bg-sky-100/80"></div>
+              <div className="absolute bottom-8 left-4 flex h-28 w-16 items-end justify-center">
+                <div className="absolute bottom-0 h-10 w-12 rounded-b-2xl rounded-t-md bg-white shadow-md"></div>
+                <svg className="absolute bottom-8 h-28 w-20" viewBox="0 0 100 130" fill="none"><path d="M50 110C48 78 43 48 25 15M49 93C33 82 18 82 8 72M48 77C63 67 72 53 75 37M45 60C31 51 28 39 29 25M50 100C66 91 82 86 92 72" stroke="#16a34a" strokeWidth="5" strokeLinecap="round"/><path d="M24 13C12 15 8 7 7 1c12 0 20 4 22 16M9 72C2 61 7 52 11 48c8 9 10 16 5 25M76 37c-1-13 9-18 16-19 0 13-4 21-16 24M29 25C18 18 21 8 25 2c10 8 14 15 9 27M92 72c8-10 5-19 1-23-10 8-14 15-9 27" fill="#4ade80"/></svg>
+              </div>
+              <div className="relative z-10 w-[300px] rounded-t-2xl border-[9px] border-blue-950 bg-white p-4 shadow-2xl sm:w-[330px] lg:w-[380px] xl:w-[420px]">
+                <div className="flex h-[130px] flex-col items-center justify-center rounded bg-gradient-to-br from-white to-blue-50 text-center lg:h-[155px] xl:h-[180px]">
+                  <span className="text-xs text-slate-500">भारत सरकार</span><strong className="mt-2 text-xl font-black tracking-tight text-blue-950 lg:text-2xl">Sarkari<span className="text-blue-600">Selection</span></strong><span className="mt-2 h-1 w-24 rounded-full bg-amber-500"></span>
+                </div>
+              </div>
+              <div className="absolute right-0 top-8 z-20 flex w-40 flex-col gap-2 sm:right-1 sm:w-48 xl:w-56">
+                {[{ label: "JOBS", color: "bg-blue-600", icon: "fa-briefcase" }, { label: "EXAM", color: "bg-orange-500", icon: "fa-clipboard-list" }, { label: "RESULT", color: "bg-green-600", icon: "fa-trophy" }, { label: "SYLLABUS", color: "bg-purple-600", icon: "fa-book-open" }].map((book) => <div key={book.label} className={`${book.color} flex h-10 items-center gap-3 rounded-r-xl px-3 text-sm font-black text-white shadow-md xl:h-12 xl:px-4 xl:text-base`}><i className={`fa-solid ${book.icon}`}></i>{book.label}</div>)}
+              </div>
+              <div className="absolute bottom-4 left-[20%] h-4 w-[58%] rounded-b-full bg-gradient-to-b from-slate-300 to-slate-500 shadow-md"></div>
+            </div>
+          </div>
+        </section>
+
+        <section className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8" aria-labelledby="quick-links-title">
+          <div className="mb-5 flex items-center justify-center gap-3 text-center"><span className="hidden h-0.5 w-20 bg-blue-500 sm:block"></span><div><h2 id="quick-links-title" className="text-2xl font-black leading-tight tracking-tight text-blue-950 sm:text-3xl">Quick Links</h2><p className="mt-1 text-sm font-medium leading-tight text-slate-600">Find what you are looking for</p></div><span className="hidden h-0.5 w-20 bg-blue-500 sm:block"></span></div>
+          <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
+            {loading ? Array.from({ length: 8 }).map((_, index) => <div key={index} className="h-16 animate-pulse rounded-xl bg-slate-100"></div>) : quickLinks.slice(0, 8).map((item, index) => <Link key={`quick-${getItemSlug(item)}`} href={`/post/${getItemSlug(item)}`} className={`flex min-h-[62px] items-center gap-3 rounded-xl bg-gradient-to-r ${quickColors[index % quickColors.length]} px-4 py-3 text-white shadow-md transition hover:-translate-y-0.5 hover:shadow-lg`}>
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-white/95 text-lg text-blue-700"><i className="fa-solid fa-file-lines" aria-hidden="true"></i></span><span className="line-clamp-2 min-w-0 flex-1 text-sm font-extrabold leading-snug">{item.title}</span><i className="fa-solid fa-arrow-right shrink-0 text-xs" aria-hidden="true"></i>
+            </Link>)}
+          </div>
+          {!loading && quickLinks.length === 0 && <p className="rounded-xl bg-slate-50 p-4 text-center text-sm text-slate-600">No quick links match your search.</p>}
+        </section>
+
+        <section id="latest-updates" className="mx-auto max-w-7xl scroll-mt-32 px-4 pb-10 sm:px-6 sm:pb-12 lg:px-8" aria-labelledby="latest-updates-title">
+          <div className="mb-6 flex items-center justify-center gap-4"><span className="hidden h-0.5 flex-1 bg-blue-200 sm:block"></span><h2 id="latest-updates-title" className="rounded-full bg-gradient-to-r from-blue-700 to-blue-900 px-6 py-2 text-center text-lg font-black text-white shadow-lg sm:px-7 sm:text-2xl"><i className="fa-solid fa-chart-column mr-2" aria-hidden="true"></i>Latest Updates</h2><span className="hidden h-0.5 flex-1 bg-blue-200 sm:block"></span></div>
+          <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+            {groups.map((group) => <UpdateList key={group.id} {...group} query={query} loading={loading} />)}
+          </div>
+          <div className="mt-6 text-center"><Link href="/exam-mode" className="inline-flex min-h-11 items-center justify-center rounded-xl border border-blue-200 bg-white px-5 py-2.5 text-sm font-bold text-blue-800 shadow-sm hover:bg-blue-50">Browse all government updates <i className="fa-solid fa-arrow-right ml-2" aria-hidden="true"></i></Link></div>
+        </section>
+
+        <section className="mx-auto max-w-7xl scroll-mt-32 px-4 pb-10 sm:px-6 sm:pb-12 lg:px-8" aria-labelledby="more-updates-title">
+          <div className="mb-6 flex items-center justify-center gap-4"><span className="hidden h-0.5 flex-1 bg-blue-200 sm:block"></span><h2 id="more-updates-title" className="rounded-full bg-gradient-to-r from-blue-700 to-blue-900 px-6 py-2 text-center text-lg font-black text-white shadow-lg sm:px-7 sm:text-2xl"><i className="fa-solid fa-layer-group mr-2" aria-hidden="true"></i>More Updates</h2><span className="hidden h-0.5 flex-1 bg-blue-200 sm:block"></span></div>
+          <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+            {moreGroups.map((group) => <UpdateList key={group.id} {...group} query={query} loading={loading} />)}
+          </div>
+        </section>
+
+        <section className="mx-auto max-w-7xl scroll-mt-32 px-4 pb-10 sm:px-6 sm:pb-14 lg:px-8" aria-labelledby="additional-updates-title">
+          <div className="mb-6 flex items-center justify-center gap-4"><span className="hidden h-0.5 flex-1 bg-blue-200 sm:block"></span><h2 id="additional-updates-title" className="rounded-full bg-gradient-to-r from-blue-700 to-blue-900 px-6 py-2 text-center text-lg font-black text-white shadow-lg sm:px-7 sm:text-2xl"><i className="fa-solid fa-layer-group mr-2" aria-hidden="true"></i>More Government Updates</h2><span className="hidden h-0.5 flex-1 bg-blue-200 sm:block"></span></div>
+          <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+            {additionalGroups.map((group) => <UpdateList key={group.id} {...group} query={query} loading={loading} />)}
+          </div>
+        </section>
+      </main>
+    </div>
+  );
+}
