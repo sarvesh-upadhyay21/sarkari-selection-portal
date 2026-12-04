@@ -36,6 +36,20 @@ const features = [
     color: "violet",
   },
   {
+    title: "Tank Defender Game",
+    description: "Lock onto incoming enemy words and defend your base with fast typing.",
+    href: "/tank-game",
+    icon: "fa-crosshairs",
+    color: "emerald",
+  },
+  {
+    title: "Car Race Typing",
+    description: "Race your turbo car against AI competitors by typing fast and cleanly.",
+    href: "/car-race",
+    icon: "fa-flag-checkered",
+    color: "amber",
+  },
+  {
     title: "Word Blaster",
     description: "Improve typing reflexes with a quick keyboard game.",
     href: "/word-blaster",

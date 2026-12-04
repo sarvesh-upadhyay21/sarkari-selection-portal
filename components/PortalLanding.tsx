@@ -5,6 +5,8 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { IPortalItem, PortalDataResponse, getItemSlug } from "@/lib/typingData";
 import { fetchSarkariUpdatesCached, getCachedSarkariUpdates } from "@/lib/clientCache";
+import AdBanner from "@/components/AdBanner";
+import JobAlertModal from "@/components/JobAlertModal";
 
 const quickColors = [
   "from-rose-500 to-rose-700",
@@ -118,10 +120,12 @@ export function PortalHeader({ onSearch }: { onSearch?: (query: string) => void 
                 More <i className={`fa-solid fa-chevron-down text-[10px] transition-transform ${moreOpen ? "rotate-180" : ""}`} aria-hidden="true"></i>
               </button>
               {moreOpen && <div className="absolute right-0 top-full z-30 mt-2 w-52 rounded-xl border border-slate-200 bg-white p-1.5 text-slate-800 shadow-xl">
+                <Link href="/exam-calendar" onClick={() => setMoreOpen(false)} className="block rounded-lg px-3 py-2 text-sm font-bold text-blue-800 hover:bg-blue-50">Exam Calendar</Link>
                 <Link href="/exam-mode" onClick={() => setMoreOpen(false)} className="block rounded-lg px-3 py-2 text-sm font-semibold hover:bg-blue-50">All Updates</Link>
                 <Link href="/#important" onClick={() => setMoreOpen(false)} className="block rounded-lg px-3 py-2 text-sm font-semibold hover:bg-blue-50">Important</Link>
                 <Link href="/#outsourcing" onClick={() => setMoreOpen(false)} className="block rounded-lg px-3 py-2 text-sm font-semibold hover:bg-blue-50">Outsourcing / Offline Jobs</Link>
                 <Link href="/#certificate" onClick={() => setMoreOpen(false)} className="block rounded-lg px-3 py-2 text-sm font-semibold hover:bg-blue-50">Certificates</Link>
+                <Link href="/student-tools" onClick={() => setMoreOpen(false)} className="block rounded-lg px-3 py-2 text-sm font-semibold hover:bg-blue-50">Student Utility Tools</Link>
                 <Link href="/tools" onClick={() => setMoreOpen(false)} className="block rounded-lg px-3 py-2 text-sm font-semibold hover:bg-blue-50">Typing Tools</Link>
               </div>}
             </div>
@@ -164,12 +168,19 @@ function UpdateList({ title, icon, color, items, id, query, loading }: {
         <Link href="/exam-mode" className="shrink-0 rounded-full bg-white px-3 py-1.5 text-[11px] font-extrabold text-slate-800 hover:bg-slate-100">View All <span aria-hidden="true">→</span></Link>
       </div>
       <ul className="min-h-56 flex-1 space-y-2.5 p-4 sm:p-5">
-        {loading ? <li className="text-sm text-slate-500">Loading updates…</li> : visibleItems.length ? visibleItems.map((item) => (
-          <li key={`${id}-${getItemSlug(item)}`} className="flex items-start gap-2.5 text-sm leading-snug">
-            <span className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${palette.dot}`}></span>
-            <Link href={`/post/${getItemSlug(item)}`} className="font-semibold text-blue-900 underline decoration-blue-800/80 underline-offset-2 hover:text-blue-600">{item.title}</Link>
+        {loading ? <li className="text-[15px] text-slate-500">Loading updates…</li> : visibleItems.length ? visibleItems.map((item) => (
+          <li key={`${id}-${getItemSlug(item)}`} className="flex items-start gap-2.5 text-[15px] leading-snug">
+            <span className={`mt-2 h-2 w-2 shrink-0 rounded-full ${palette.dot}`}></span>
+            <Link
+              href={`/post/${getItemSlug(item)}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-bold text-blue-900 underline decoration-blue-800/80 underline-offset-2 hover:text-blue-600"
+            >
+              {item.title}
+            </Link>
           </li>
-        )) : <li className="text-sm text-slate-500">{query ? "No updates match your search." : "No updates available right now."}</li>}
+        )) : <li className="text-[15px] text-slate-500">{query ? "No updates match your search." : "No updates available right now."}</li>}
       </ul>
     </section>
   );
@@ -179,6 +190,7 @@ export default function PortalLanding() {
   const [data, setData] = useState<PortalDataResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [query, setQuery] = useState("");
+  const [alertModalOpen, setAlertModalOpen] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -279,7 +291,7 @@ export default function PortalLanding() {
         <section className="mx-auto max-w-7xl px-4 pt-3.5 pb-4 sm:px-6 sm:pt-4 sm:pb-5 lg:px-8" aria-labelledby="quick-links-title">
           <div className="mb-3 flex items-center justify-center gap-3 text-center"><span className="hidden h-0.5 w-20 bg-blue-500 sm:block"></span><div><h2 id="quick-links-title" className="text-xl font-black leading-tight tracking-tight text-blue-950 sm:text-2xl">Quick Links</h2><p className="mt-0.5 text-xs font-medium leading-tight text-slate-600 sm:text-sm">Find what you are looking for</p></div><span className="hidden h-0.5 w-20 bg-blue-500 sm:block"></span></div>
           <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
-            {loading ? Array.from({ length: 8 }).map((_, index) => <div key={index} className="h-[54px] animate-pulse rounded-xl bg-slate-100"></div>) : quickLinks.slice(0, 8).map((item, index) => <Link key={`quick-${getItemSlug(item)}`} href={`/post/${getItemSlug(item)}`} className={`flex min-h-[54px] items-center gap-2.5 rounded-xl bg-gradient-to-r ${quickColors[index % quickColors.length]} px-3.5 py-2.5 text-white shadow-md transition hover:-translate-y-0.5 hover:shadow-lg`}>
+            {loading ? Array.from({ length: 8 }).map((_, index) => <div key={index} className="h-[54px] animate-pulse rounded-xl bg-slate-100"></div>) : quickLinks.slice(0, 8).map((item, index) => <Link key={`quick-${getItemSlug(item)}`} href={`/post/${getItemSlug(item)}`} target="_blank" rel="noopener noreferrer" className={`flex min-h-[54px] items-center gap-2.5 rounded-xl bg-gradient-to-r ${quickColors[index % quickColors.length]} px-3.5 py-2.5 text-white shadow-md transition hover:-translate-y-0.5 hover:shadow-lg`}>
               <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white/95 text-base text-blue-700"><i className="fa-solid fa-file-lines" aria-hidden="true"></i></span><span className="line-clamp-2 min-w-0 flex-1 text-xs font-extrabold leading-snug sm:text-[13px]">{item.title}</span><i className="fa-solid fa-arrow-right shrink-0 text-xs" aria-hidden="true"></i>
             </Link>)}
           </div>
@@ -291,7 +303,20 @@ export default function PortalLanding() {
           <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
             {groups.map((group) => <UpdateList key={group.id} {...group} query={query} loading={loading} />)}
           </div>
-          <div className="mt-6 text-center"><Link href="/exam-mode" className="inline-flex min-h-11 items-center justify-center rounded-xl border border-blue-200 bg-white px-5 py-2.5 text-sm font-bold text-blue-800 shadow-sm hover:bg-blue-50">Browse all government updates <i className="fa-solid fa-arrow-right ml-2" aria-hidden="true"></i></Link></div>
+          <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+            <Link href="/exam-mode" className="inline-flex min-h-11 items-center justify-center rounded-xl border border-blue-200 bg-white px-5 py-2.5 text-sm font-bold text-blue-800 shadow-sm hover:bg-blue-50">Browse all government updates <i className="fa-solid fa-arrow-right ml-2" aria-hidden="true"></i></Link>
+            <Link href="/exam-calendar" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-blue-800 px-5 py-2.5 text-sm font-extrabold text-white shadow-sm hover:bg-blue-900">
+              <i className="fa-regular fa-calendar-days" aria-hidden="true"></i> Exam Calendar
+            </Link>
+            <button
+              type="button"
+              onClick={() => setAlertModalOpen(true)}
+              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-amber-400 px-5 py-2.5 text-sm font-black text-blue-950 shadow-sm hover:bg-amber-300"
+            >
+              <i className="fa-solid fa-bell" aria-hidden="true"></i> Get Job Alerts (Free / ₹100/yr)
+            </button>
+          </div>
+          <AdBanner label="Sponsored" className="mt-6" />
         </section>
 
         <section className="mx-auto max-w-7xl scroll-mt-32 px-4 pb-10 sm:px-6 sm:pb-12 lg:px-8" aria-labelledby="more-updates-title">
@@ -308,6 +333,7 @@ export default function PortalLanding() {
           </div>
         </section>
       </main>
+      <JobAlertModal open={alertModalOpen} onClose={() => setAlertModalOpen(false)} />
     </div>
   );
 }

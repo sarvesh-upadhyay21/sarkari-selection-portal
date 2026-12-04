@@ -2,6 +2,7 @@
 
 import React, { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
+import AnimatedKeyboardHands from "@/components/typing/AnimatedKeyboardHands";
 import { TutorType, tutorLessons } from "@/lib/typingData";
 
 function TypingTutorContent() {
@@ -37,6 +38,7 @@ function TypingTutorContent() {
                 onClick={() => {
                   setTutorType(type);
                   setCurrentLessonTitle(tutorLessons[type][0]);
+                  setTutorInput("");
                 }}
                 className={`px-4 py-2 rounded-lg text-sm font-bold transition ${
                   tutorType === type ? "bg-blue-600 text-white shadow" : "bg-slate-100 text-slate-700 hover:bg-slate-200"
@@ -59,10 +61,15 @@ function TypingTutorContent() {
                   key={idx}
                   onClick={() => {
                     setCurrentLessonTitle(lesson);
+                    setTutorInput("");
                     setTutorPrompt(
                       lesson.includes("Home")
                         ? "asdf jkl; asdf jkl; asdf jkl;"
-                        : "qwer tyuiop qwer tyuiop qwer tyuiop"
+                        : lesson.includes("Top")
+                          ? "qwer uiop qwer uiop qwer uiop"
+                          : lesson.includes("Bottom")
+                            ? "zxcv bnm, zxcv bnm, zxcv bnm,"
+                            : "asdf jkl; qwer uiop zxcv bnm,"
                     );
                   }}
                   className={`w-full text-left px-3 py-2 rounded-lg text-xs font-semibold transition ${
@@ -90,16 +97,47 @@ function TypingTutorContent() {
               </span>
             </div>
 
-            <div className="bg-slate-100 border border-slate-300 rounded-xl p-4 sm:p-6 font-mono text-base sm:text-xl tracking-widest text-center text-slate-800 select-none break-words">
-              {tutorPrompt}
+            <div className="bg-white border-2 border-blue-100 rounded-xl p-4 sm:p-6 font-mono text-lg sm:text-2xl tracking-widest text-center select-none break-words shadow-inner">
+              {tutorPrompt.split("").map((ch, idx) => {
+                let cls = "text-slate-600";
+                if (idx < tutorInput.length) {
+                  cls = tutorInput[idx] === ch ? "text-emerald-700 font-bold bg-emerald-100 rounded" : "text-red-700 font-bold bg-red-100 rounded";
+                } else if (idx === tutorInput.length) {
+                  cls = "bg-amber-300 text-blue-950 font-black rounded px-0.5 ring-2 ring-amber-400";
+                }
+                return (
+                  <span key={idx} className={cls}>
+                    {ch}
+                  </span>
+                );
+              })}
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-slate-600">
+              <span>
+                Progress: <strong className="text-blue-800">{Math.min(100, Math.round((tutorInput.length / Math.max(1, tutorPrompt.length)) * 100))}%</strong>
+              </span>
+              <button
+                type="button"
+                onClick={() => setTutorInput("")}
+                className="rounded-lg bg-slate-100 px-3 py-1 text-xs font-bold text-slate-700 hover:bg-slate-200"
+              >
+                <i className="fa-solid fa-rotate-left mr-1"></i> Restart Lesson
+              </button>
             </div>
 
             <textarea
               value={tutorInput}
               onChange={(e) => setTutorInput(e.target.value)}
               placeholder="Click here and practice the lesson..."
-              className="w-full bg-white border border-slate-300 rounded-xl p-4 font-mono text-slate-800 h-28 focus:ring-2 focus:ring-blue-500 focus:outline-none"
+              className="w-full bg-white border-2 border-slate-300 rounded-xl p-3.5 font-mono text-base text-slate-800 h-20 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-none"
             ></textarea>
+
+            <AnimatedKeyboardHands
+              targetChar={tutorPrompt[tutorInput.length] || " "}
+              showHindiLegends={tutorType === "mangal"}
+              compact
+            />
           </div>
         </div>
       </div>

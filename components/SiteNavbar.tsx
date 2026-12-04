@@ -9,13 +9,14 @@ interface SiteNavbarProps {
   onOpenAuth: (mode: "login" | "pricing") => void;
 }
 
-type DropdownKey = "test" | "tutor" | "tools" | null;
+type DropdownKey = "test" | "tutor" | "games" | null;
 
 const TYPING_TEST_LINKS = [
   { label: "English Test", href: "/typing-test?lang=english", icon: "fa-globe" },
-  { label: "Hindi Test", href: "/typing-test?lang=hindi", icon: "fa-language" },
+  { label: "Hindi Test (30m)", href: "/typing-test?lang=hindi", icon: "fa-language" },
   { label: "Punjabi Test", href: "/typing-test?lang=punjabi", icon: "fa-feather" },
   { label: "Marathi Test", href: "/typing-test?lang=marathi", icon: "fa-pen-nib" },
+  { label: "Exam Mode Simulator", href: "/exam-mode", icon: "fa-bullhorn" },
 ];
 
 const TUTOR_LINKS = [
@@ -24,10 +25,10 @@ const TUTOR_LINKS = [
   { label: "Mangal Inscript Tutor", href: "/typing-tutor?type=mangal", icon: "fa-language" },
 ];
 
-const TOOLS_LINKS = [
-  { label: "Krutidev to Unicode", href: "/tools?tool=converter", icon: "fa-font" },
-  { label: "Virtual Keyboard", href: "/tools?tool=keyboard", icon: "fa-keyboard" },
-  { label: "Translator", href: "/tools?tool=translator", icon: "fa-language" },
+const GAMES_LINKS = [
+  { label: "Tank Defender Game", href: "/tank-game", icon: "fa-crosshairs" },
+  { label: "Car Race Typing", href: "/car-race", icon: "fa-flag-checkered" },
+  { label: "Word Blaster Game", href: "/word-blaster", icon: "fa-gamepad" },
 ];
 
 export default function SiteNavbar({ authButtonText, onOpenAuth }: SiteNavbarProps) {
@@ -39,11 +40,14 @@ export default function SiteNavbar({ authButtonText, onOpenAuth }: SiteNavbarPro
   const isHome = pathname === "/" || pathname === "/home" || pathname.startsWith("/post/");
   const isTypingHub = pathname === "/typing";
   const isTypingSection = !isHome;
-  const isTypingTest = pathname.startsWith("/typing-test");
+  const isTypingTest = pathname.startsWith("/typing-test") || pathname.startsWith("/exam-mode");
   const isExamMode = pathname.startsWith("/exam-mode");
   const isTutor = pathname.startsWith("/typing-tutor");
   const isTools = pathname.startsWith("/tools");
-  const isGame = pathname.startsWith("/word-blaster");
+  const isGame =
+    pathname.startsWith("/word-blaster") ||
+    pathname.startsWith("/tank-game") ||
+    pathname.startsWith("/car-race");
   const isBlog = pathname.startsWith("/blog");
 
   // Close menus on route change
@@ -192,52 +196,6 @@ export default function SiteNavbar({ authButtonText, onOpenAuth }: SiteNavbarPro
                 </>
               )}
 
-              {/* Typing Test Dropdown */}
-              <div
-                className="relative"
-                onMouseEnter={() => setOpenDropdown("test")}
-                onMouseLeave={() => setOpenDropdown(null)}
-              >
-                <Link
-                  href="/typing-test"
-                  onClick={() => setOpenDropdown(null)}
-                  className={navItemClass(isTypingTest)}
-                >
-                  <i className="fa-solid fa-stopwatch text-xs"></i>
-                  <span>Typing Test</span>
-                  <i
-                    className={`fa-solid fa-chevron-down text-[10px] opacity-80 transition-transform duration-150 ${
-                      openDropdown === "test" ? "rotate-180" : ""
-                    }`}
-                  ></i>
-                </Link>
-                {openDropdown === "test" && (
-                  <div className="absolute left-0 top-full pt-2 w-52 z-50">
-                    <div className="bg-white text-slate-800 rounded-2xl shadow-xl py-1.5 px-1.5 border border-slate-200/90 ring-1 ring-slate-900/5">
-                      {TYPING_TEST_LINKS.map((item) => (
-                        <Link
-                          key={item.href}
-                          href={item.href}
-                          onClick={() => setOpenDropdown(null)}
-                          className="flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-sm hover:bg-blue-50 hover:text-blue-700 font-semibold whitespace-nowrap transition"
-                        >
-                          <span className="w-7 h-7 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
-                            <i className={`fa-solid ${item.icon} text-xs`}></i>
-                          </span>
-                          <span>{item.label}</span>
-                        </Link>
-                      ))}
-                    </div>
-                  </div>
-                )}
-              </div>
-
-              {/* Exam Mode */}
-              <Link href="/exam-mode" className={navItemClass(isExamMode)}>
-                <i className={`fa-solid fa-bullhorn text-xs ${isExamMode ? "text-blue-950" : "text-amber-300"}`}></i>
-                <span>Exam Mode</span>
-              </Link>
-
               {/* Typing Tutor Dropdown */}
               <div
                 className="relative"
@@ -278,36 +236,36 @@ export default function SiteNavbar({ authButtonText, onOpenAuth }: SiteNavbarPro
                 )}
               </div>
 
-              {/* Tools & Converters Dropdown */}
+              {/* Typing Test Dropdown */}
               <div
                 className="relative"
-                onMouseEnter={() => setOpenDropdown("tools")}
+                onMouseEnter={() => setOpenDropdown("test")}
                 onMouseLeave={() => setOpenDropdown(null)}
               >
                 <Link
-                  href="/tools"
+                  href="/typing-test"
                   onClick={() => setOpenDropdown(null)}
-                  className={navItemClass(isTools)}
+                  className={navItemClass(isTypingTest)}
                 >
-                  <i className="fa-solid fa-screwdriver-wrench text-xs"></i>
-                  <span>Tools</span>
+                  <i className="fa-solid fa-stopwatch text-xs"></i>
+                  <span>Typing Test</span>
                   <i
                     className={`fa-solid fa-chevron-down text-[10px] opacity-80 transition-transform duration-150 ${
-                      openDropdown === "tools" ? "rotate-180" : ""
+                      openDropdown === "test" ? "rotate-180" : ""
                     }`}
                   ></i>
                 </Link>
-                {openDropdown === "tools" && (
+                {openDropdown === "test" && (
                   <div className="absolute left-0 top-full pt-2 w-56 z-50">
                     <div className="bg-white text-slate-800 rounded-2xl shadow-xl py-1.5 px-1.5 border border-slate-200/90 ring-1 ring-slate-900/5">
-                      {TOOLS_LINKS.map((item) => (
+                      {TYPING_TEST_LINKS.map((item) => (
                         <Link
                           key={item.href}
                           href={item.href}
                           onClick={() => setOpenDropdown(null)}
-                          className="flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-sm hover:bg-indigo-50 hover:text-indigo-700 font-semibold whitespace-nowrap transition"
+                          className="flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-sm hover:bg-blue-50 hover:text-blue-700 font-semibold whitespace-nowrap transition"
                         >
-                          <span className="w-7 h-7 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
+                          <span className="w-7 h-7 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
                             <i className={`fa-solid ${item.icon} text-xs`}></i>
                           </span>
                           <span>{item.label}</span>
@@ -318,11 +276,57 @@ export default function SiteNavbar({ authButtonText, onOpenAuth }: SiteNavbarPro
                 )}
               </div>
 
-              {/* Word Blaster Game */}
-              <Link href="/word-blaster" className={navItemClass(isGame)}>
-                <i className="fa-solid fa-gamepad text-xs"></i>
-                <span>Word Blaster</span>
+              {/* Translator */}
+              <Link href="/tools?tool=translator" className={navItemClass(false)}>
+                <i className="fa-solid fa-language text-xs"></i>
+                <span>Translator</span>
               </Link>
+
+              {/* Converter */}
+              <Link href="/tools?tool=converter" className={navItemClass(isTools)}>
+                <i className="fa-solid fa-font text-xs"></i>
+                <span>Converter</span>
+              </Link>
+
+              {/* Games Dropdown (Tank Game, Car Race, Word Blaster) */}
+              <div
+                className="relative"
+                onMouseEnter={() => setOpenDropdown("games")}
+                onMouseLeave={() => setOpenDropdown(null)}
+              >
+                <Link
+                  href="/tank-game"
+                  onClick={() => setOpenDropdown(null)}
+                  className={navItemClass(isGame)}
+                >
+                  <i className="fa-solid fa-gamepad text-xs text-amber-300"></i>
+                  <span>Games</span>
+                  <i
+                    className={`fa-solid fa-chevron-down text-[10px] opacity-80 transition-transform duration-150 ${
+                      openDropdown === "games" ? "rotate-180" : ""
+                    }`}
+                  ></i>
+                </Link>
+                {openDropdown === "games" && (
+                  <div className="absolute left-0 top-full pt-2 w-56 z-50">
+                    <div className="bg-white text-slate-800 rounded-2xl shadow-xl py-1.5 px-1.5 border border-slate-200/90 ring-1 ring-slate-900/5">
+                      {GAMES_LINKS.map((item) => (
+                        <Link
+                          key={item.href}
+                          href={item.href}
+                          onClick={() => setOpenDropdown(null)}
+                          className="flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-sm hover:bg-purple-50 hover:text-purple-700 font-semibold whitespace-nowrap transition"
+                        >
+                          <span className="w-7 h-7 rounded-lg bg-purple-50 text-purple-600 flex items-center justify-center shrink-0">
+                            <i className={`fa-solid ${item.icon} text-xs`}></i>
+                          </span>
+                          <span>{item.label}</span>
+                        </Link>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
 
               {/* Blog & FAQ */}
               <Link href="/blog" className={navItemClass(isBlog)}>
@@ -431,12 +435,27 @@ export default function SiteNavbar({ authButtonText, onOpenAuth }: SiteNavbarPro
                 <span>Typing Tutor</span>
               </Link>
 
-              <Link href="/tools" onClick={() => setMobileMenuOpen(false)} className={mobileItemClass(isTools)}>
-                <i className="fa-solid fa-screwdriver-wrench w-5 text-center"></i>
-                <span>Tools &amp; Converters</span>
+              <Link href="/tools?tool=translator" onClick={() => setMobileMenuOpen(false)} className={mobileItemClass(false)}>
+                <i className="fa-solid fa-language w-5 text-center"></i>
+                <span>Translator</span>
               </Link>
 
-              <Link href="/word-blaster" onClick={() => setMobileMenuOpen(false)} className={mobileItemClass(isGame)}>
+              <Link href="/tools?tool=converter" onClick={() => setMobileMenuOpen(false)} className={mobileItemClass(isTools)}>
+                <i className="fa-solid fa-font w-5 text-center"></i>
+                <span>Converter</span>
+              </Link>
+
+              <Link href="/tank-game" onClick={() => setMobileMenuOpen(false)} className={mobileItemClass(pathname.startsWith("/tank-game"))}>
+                <i className="fa-solid fa-crosshairs w-5 text-center text-emerald-300"></i>
+                <span>Tank Defender Game</span>
+              </Link>
+
+              <Link href="/car-race" onClick={() => setMobileMenuOpen(false)} className={mobileItemClass(pathname.startsWith("/car-race"))}>
+                <i className="fa-solid fa-flag-checkered w-5 text-center text-amber-300"></i>
+                <span>Car Race Typing</span>
+              </Link>
+
+              <Link href="/word-blaster" onClick={() => setMobileMenuOpen(false)} className={mobileItemClass(pathname.startsWith("/word-blaster"))}>
                 <i className="fa-solid fa-gamepad w-5 text-center"></i>
                 <span>Word Blaster</span>
               </Link>

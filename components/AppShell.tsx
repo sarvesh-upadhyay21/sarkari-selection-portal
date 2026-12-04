@@ -60,7 +60,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         </div>
       )}
 
-      {pathname.startsWith("/post/") || pathname.startsWith("/student-tools") ? (
+      {pathname.startsWith("/post/") || pathname.startsWith("/student-tools") || pathname.startsWith("/exam-calendar") ? (
         <PortalHeader />
       ) : (
         pathname !== "/" && <SiteNavbar authButtonText={authButtonText} onOpenAuth={openAuthModal} />

@@ -2,6 +2,7 @@
 
 import React, { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
+import AnimatedKeyboardHands from "@/components/typing/AnimatedKeyboardHands";
 import {
   EXAM_HISTORY_KEY,
   ExamHistoryItem,
@@ -39,9 +40,15 @@ function TypingTestContent() {
   const [lastResultStats, setLastResultStats] = useState<TestStats | null>(null);
   const [lastResultQualified, setLastResultQualified] = useState<boolean | null>(null);
   const [lastResultRequired, setLastResultRequired] = useState<number | null>(null);
+  const [showAnimatedKeyboard, setShowAnimatedKeyboard] = useState<boolean>(true);
 
   const testTimerRef = useRef<NodeJS.Timeout | null>(null);
   const testInputRef = useRef<HTMLTextAreaElement>(null);
+  const activeCharRef = useRef<HTMLSpanElement | null>(null);
+
+  useEffect(() => {
+    activeCharRef.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  }, [typedInput.length]);
 
   // Sync URL query params (?lang=... or ?exam=...)
   useEffect(() => {
@@ -218,7 +225,7 @@ function TypingTestContent() {
     );
   };
 
-  const startTypingTest = (preserveTyped = false) => {
+  const startTypingTest = (preserveTyped = false, enterFullscreen = false) => {
     if (testTimerRef.current) clearInterval(testTimerRef.current);
     const durationMin = examPracticeMode && examPracticePattern ? examPracticePattern.duration : testDuration;
     setTestTimeRemaining(durationMin * 60);
@@ -226,9 +233,9 @@ function TypingTestContent() {
 
     setTestParagraph(examPracticeMode ? examPracticeParagraph : sampleParagraphs[testLang] || sampleParagraphs.english);
     if (!preserveTyped) setTypedInput("");
-    setTestStatusMsg("Test in progress (Full-Screen Mode)...");
+    setTestStatusMsg(enterFullscreen ? "Test in progress (Full-Screen Mode)..." : "Test in progress — keep typing smoothly!");
     setTestStarted(true);
-    setIsFullscreenActive(true);
+    if (enterFullscreen) setIsFullscreenActive(true);
 
     setTimeout(() => {
       if (testInputRef.current) {
@@ -407,7 +414,29 @@ function TypingTestContent() {
               <option value={2}>2 Minutes</option>
               <option value={5}>5 Minutes</option>
               <option value={10}>10 Minutes</option>
+              <option value={15}>15 Minutes</option>
+              <option value={30}>30 Minutes</option>
             </select>
+            <button
+              type="button"
+              onClick={() => setShowAnimatedKeyboard((v) => !v)}
+              className={`px-3 py-2 rounded-lg text-xs sm:text-sm font-bold transition flex items-center gap-1.5 border ${
+                showAnimatedKeyboard
+                  ? "bg-amber-100 border-amber-300 text-amber-900"
+                  : "bg-slate-100 border-slate-300 text-slate-700 hover:bg-slate-200"
+              }`}
+            >
+              <i className="fa-solid fa-hands"></i>
+              <span>{showAnimatedKeyboard ? "Hands: ON" : "Hands: OFF"}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setIsFullscreenActive((v) => !v)}
+              className="bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-800 font-semibold px-3 py-2 rounded-lg text-xs sm:text-sm transition flex items-center gap-1.5"
+            >
+              <i className={`fa-solid ${isFullscreenActive ? "fa-compress" : "fa-expand"}`}></i>
+              <span className="hidden sm:inline">{isFullscreenActive ? "Exit Full" : "Fullscreen"}</span>
+            </button>
             <button
               onClick={() => resetTest()}
               className="bg-blue-600 hover:bg-blue-700 text-white font-semibold px-4 py-2 rounded-lg text-sm transition flex items-center gap-1.5 shadow"
@@ -447,17 +476,18 @@ function TypingTestContent() {
 
         <div
           id="testParagraphBox"
-          className="bg-slate-100 border border-slate-300 rounded-xl p-3 sm:p-5 max-h-96 overflow-y-auto font-mono text-base sm:text-lg text-slate-700 leading-relaxed custom-scrollbar select-none mb-4"
+          onClick={() => testInputRef.current?.focus()}
+          className="bg-white border-2 border-blue-100 rounded-2xl p-4 sm:p-6 max-h-60 sm:max-h-72 overflow-y-auto font-sans text-lg sm:text-[21px] text-slate-700 leading-[2.05] tracking-wide custom-scrollbar select-none mb-4 shadow-inner cursor-text"
         >
           {testParagraph.split("").map((ch, i) => {
             let cls = "text-slate-700";
             if (i < typedInput.length) {
-              cls = typedInput[i] === ch ? "text-emerald-700 font-bold bg-emerald-100" : "text-red-700 font-bold bg-red-100";
+              cls = typedInput[i] === ch ? "text-emerald-700 font-bold bg-emerald-50 rounded-sm" : "text-red-700 font-bold bg-red-100 underline decoration-red-500 rounded-sm";
             } else if (i === typedInput.length) {
-              cls = "bg-amber-300 animate-pulse text-black font-bold";
+              cls = "bg-amber-300 text-blue-950 font-black rounded px-0.5 ring-2 ring-amber-400";
             }
             return (
-              <span key={i} className={cls}>
+              <span key={i} ref={i === typedInput.length ? activeCharRef : undefined} className={cls}>
                 {ch}
               </span>
             );
@@ -468,19 +498,29 @@ function TypingTestContent() {
           <textarea
             ref={testInputRef}
             id="testInputArea"
-            rows={3}
+            rows={2}
             value={typedInput}
             onChange={(e) => {
               if (!testStarted) {
-                startTypingTest(true);
+                startTypingTest(true, false);
               }
               setTypedInput(e.target.value);
             }}
             disabled={!testStarted && typedInput.length > 0 && testTimeRemaining === 0}
-            placeholder="Click here and start typing the above paragraph..."
-            className="w-full bg-white border border-slate-300 rounded-xl p-3 sm:p-4 font-mono text-base sm:text-lg text-slate-800 leading-relaxed focus:ring-2 focus:ring-blue-500 focus:outline-none custom-scrollbar resize-y"
+            placeholder="Click here and start typing the passage above..."
+            className="w-full bg-slate-50 border-2 border-blue-200 rounded-xl p-3 sm:p-4 font-sans text-base sm:text-lg text-slate-900 leading-relaxed focus:bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-none custom-scrollbar resize-none"
           ></textarea>
         </div>
+
+        {showAnimatedKeyboard && !isFullscreenActive && (
+          <div className="mt-4">
+            <AnimatedKeyboardHands
+              targetChar={testParagraph[typedInput.length] || " "}
+              showHindiLegends={testLang === "hindi"}
+              compact
+            />
+          </div>
+        )}
 
         <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 mt-3 shrink-0">
           <span className="text-sm font-semibold text-amber-600">{testStatusMsg}</span>

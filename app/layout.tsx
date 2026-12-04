@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import Script from "next/script";
 import "./globals.css";
 import AppShell from "@/components/AppShell";
 
@@ -31,6 +32,15 @@ export default function RootLayout({
         />
       </head>
       <body className="bg-slate-50 text-slate-800 font-sans antialiased min-h-screen flex flex-col justify-between">
+        {process.env.NEXT_PUBLIC_ADSENSE_ID && (
+          <Script
+            id="google-adsense-script"
+            async
+            strategy="afterInteractive"
+            src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${process.env.NEXT_PUBLIC_ADSENSE_ID}`}
+            crossOrigin="anonymous"
+          />
+        )}
         <AppShell>{children}</AppShell>
       </body>
     </html>
