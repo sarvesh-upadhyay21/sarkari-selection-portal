@@ -2,7 +2,7 @@
 
 import React, { FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { IPortalItem, PortalDataResponse, getItemSlug } from "@/lib/typingData";
 import { fetchSarkariUpdatesCached, getCachedSarkariUpdates } from "@/lib/clientCache";
 
@@ -19,6 +19,8 @@ const quickColors = [
 
 export function PortalHeader({ onSearch }: { onSearch?: (query: string) => void }) {
   const router = useRouter();
+  const pathname = usePathname();
+  const isToolsPage = pathname.startsWith("/student-tools");
   const [query, setQuery] = useState("");
   const [moreOpen, setMoreOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -53,7 +55,7 @@ export function PortalHeader({ onSearch }: { onSearch?: (query: string) => void 
   });
 
   const links = [
-    { label: "Home", href: "/", icon: "fa-house", active: true },
+    { label: "Home", href: "/", icon: "fa-house", active: pathname === "/" },
     { label: "RV Typing", href: "/typing", icon: "fa-keyboard", typing: true },
     { label: "Latest Jobs", href: "/#latest-jobs", icon: "fa-briefcase" },
     { label: "Admit Cards", href: "/#admit-cards", icon: "fa-address-card" },
@@ -61,6 +63,7 @@ export function PortalHeader({ onSearch }: { onSearch?: (query: string) => void 
     { label: "Admissions", href: "/#admissions", icon: "fa-graduation-cap" },
     { label: "Syllabus", href: "/#syllabus", icon: "fa-book-open" },
     { label: "Answer Keys", href: "/#answer-keys", icon: "fa-file-lines" },
+    { label: "Tools", href: "/student-tools", icon: "fa-screwdriver-wrench", active: isToolsPage },
   ];
 
   return (
@@ -91,7 +94,7 @@ export function PortalHeader({ onSearch }: { onSearch?: (query: string) => void 
               <Link
                 key={link.label}
                 href={link.href}
-                className={`group flex h-8 shrink-0 items-center gap-1.5 rounded-full px-2.5 text-xs font-bold transition whitespace-nowrap lg:px-2 lg:text-[11.5px] xl:px-3 xl:text-xs ${
+                className={`group flex h-8 shrink-0 items-center gap-1.5 rounded-full px-2.5 text-xs font-bold transition whitespace-nowrap lg:px-1.5 lg:text-[11px] xl:px-2.5 xl:text-xs ${
                   link.active
                     ? "bg-amber-300 text-blue-950 font-black shadow-sm"
                     : link.typing
@@ -124,7 +127,7 @@ export function PortalHeader({ onSearch }: { onSearch?: (query: string) => void 
             </div>
             <button type="button" onClick={() => setSearchOpen((open) => !open)} aria-label={searchOpen ? "Close search" : "Open search"} aria-expanded={searchOpen} className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-blue-600 text-white hover:bg-blue-500 lg:hidden"><i className={`fa-solid ${searchOpen ? "fa-xmark" : "fa-magnifying-glass"}`} aria-hidden="true"></i></button>
           </div>
-          <form onSubmit={submit} role="search" className={`${searchOpen ? "flex" : "hidden"} min-w-0 shrink-0 overflow-hidden rounded-full bg-white shadow-sm lg:flex lg:w-44 xl:w-60`}>
+          <form onSubmit={submit} role="search" className={`${searchOpen ? "flex" : "hidden"} min-w-0 shrink-0 overflow-hidden rounded-full bg-white shadow-sm lg:flex lg:w-40 xl:w-52`}>
             <label htmlFor="portal-search" className="sr-only">Search jobs and updates</label>
             <input id="portal-search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search jobs, results, admit cards..." className="min-w-0 flex-1 bg-transparent px-3.5 py-1.5 text-xs text-slate-800 outline-none placeholder:text-slate-500" />
             <button type="submit" aria-label="Search updates" className="flex w-9 shrink-0 items-center justify-center bg-blue-600 text-white hover:bg-blue-500"><i className="fa-solid fa-magnifying-glass text-xs" aria-hidden="true"></i></button>
