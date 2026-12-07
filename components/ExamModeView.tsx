@@ -77,38 +77,6 @@ export default function ExamModeView() {
 
   return (
     <div className="space-y-6 sm:space-y-8">
-      <section className="rounded-2xl sm:rounded-3xl bg-gradient-to-br from-blue-950 via-blue-900 to-slate-900 text-white shadow-xl overflow-hidden">
-        <div className="px-5 py-7 sm:px-8 sm:py-10 lg:px-10">
-          <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
-            <div className="max-w-3xl">
-              <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs font-bold text-blue-100">
-                <i className="fa-solid fa-keyboard" aria-hidden="true"></i>
-                Government exam practice
-              </span>
-              <h1 className="mt-4 text-3xl font-black tracking-tight sm:text-4xl lg:text-5xl">
-                Sarkari Selection Exam Typing Tests
-              </h1>
-              <p className="mt-3 max-w-2xl text-sm leading-relaxed text-blue-100 sm:text-base">
-                Find typing and computer skill-test patterns for central, railway, court, state, institute, and police recruitments. Choose a pattern to begin a timed practice test.
-              </p>
-            </div>
-            <div className="grid grid-cols-2 gap-2 sm:min-w-[280px]">
-              <div className="rounded-xl border border-white/15 bg-white/10 p-3">
-                <div className="text-2xl font-black">{examPatterns.length}</div>
-                <div className="text-xs font-semibold text-blue-100">Practice patterns</div>
-              </div>
-              <div className="rounded-xl border border-white/15 bg-white/10 p-3">
-                <div className="text-2xl font-black">{uniqueExamBodies}</div>
-                <div className="text-xs font-semibold text-blue-100">Exam bodies / groups</div>
-              </div>
-            </div>
-          </div>
-          <p className="mt-6 rounded-lg border border-amber-200/30 bg-amber-300/10 px-3 py-2 text-xs leading-relaxed text-amber-100 sm:text-sm">
-            Practice patterns are for preparation. Timings, speed requirements, language, and fonts can change by post and notification; check the current official recruitment notice.
-          </p>
-        </div>
-      </section>
-
       <div className="space-y-6">
         <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5" aria-label="Search and filter typing tests">
           <label htmlFor="exam-pattern-search" className="sr-only">Search exam typing patterns</label>

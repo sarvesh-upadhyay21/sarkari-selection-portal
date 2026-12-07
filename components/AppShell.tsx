@@ -60,7 +60,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         </div>
       )}
 
-      {pathname.startsWith("/post/") || pathname.startsWith("/student-tools") || pathname.startsWith("/exam-calendar") ? (
+      {pathname.startsWith("/post/") || pathname.startsWith("/student-tools") || pathname.startsWith("/exam-calendar") || pathname.startsWith("/typing") || pathname.startsWith("/Typing") || pathname.startsWith("/hindi-") || pathname.startsWith("/exam-mode") || pathname.startsWith("/word-blaster") || pathname.startsWith("/tank-game") || pathname.startsWith("/car-race") || pathname.startsWith("/tools") || pathname.startsWith("/blog") ? (
         <PortalHeader />
       ) : (
         pathname !== "/" && <SiteNavbar authButtonText={authButtonText} onOpenAuth={openAuthModal} />

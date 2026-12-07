@@ -38,16 +38,34 @@ export default function AdBanner({
   if (!clientId) {
     return (
       <div
-        className={`mx-auto flex min-h-[72px] w-full max-w-5xl items-center justify-between gap-3 rounded-xl border border-dashed border-slate-300 bg-slate-50/80 px-4 py-2.5 text-xs text-slate-500 ${className}`}
-        aria-label="AdSense placement ready"
+        className={`mx-auto flex min-h-[76px] w-full max-w-5xl flex-wrap items-center justify-between gap-3 rounded-xl border border-blue-200/80 bg-gradient-to-r from-blue-50 via-white to-amber-50 px-4 py-3 shadow-sm ${className}`}
+        aria-label="Sponsored banner"
       >
-        <span className="inline-flex items-center gap-2 font-bold text-slate-600">
-          <i className="fa-solid fa-rectangle-ad text-blue-600"></i>
-          Google AdSense Slot Ready ({label})
-        </span>
-        <span className="hidden text-[11px] text-slate-400 sm:inline">
-          Set NEXT_PUBLIC_ADSENSE_ID to activate live ads
-        </span>
+        <div className="flex items-center gap-3 min-w-0">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-blue-700 to-blue-900 text-white shadow-sm">
+            <i className="fa-solid fa-keyboard text-base" aria-hidden="true"></i>
+          </span>
+          <div className="min-w-0">
+            <div className="flex items-center gap-2">
+              <span className="rounded bg-amber-200/80 px-1.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-amber-900">
+                {label}
+              </span>
+              <span className="truncate text-xs sm:text-sm font-black text-blue-950">
+                Crack SSC, RRB &amp; High Court Typing Tests Faster
+              </span>
+            </div>
+            <p className="truncate text-[11px] sm:text-xs font-medium text-slate-600">
+              Practice English, Hindi (KrutiDev &amp; Mangal) &amp; Punjabi with real exam timer.
+            </p>
+          </div>
+        </div>
+        <a
+          href="/typing-test"
+          className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-blue-800 hover:bg-blue-900 px-4 py-2 text-xs font-bold text-white shadow-sm transition"
+        >
+          <span>Start Free Test</span>
+          <i className="fa-solid fa-arrow-right text-[10px]" aria-hidden="true"></i>
+        </a>
       </div>
     );
   }
