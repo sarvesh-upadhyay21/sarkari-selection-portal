@@ -591,9 +591,19 @@ export default function PortalLanding() {
     { title: "Outsourcing / Offline Jobs", icon: "fa-building", color: "teal", items: categories?.outsourcing || [], id: "outsourcing" },
     { title: "Certificate", icon: "fa-certificate", color: "red", items: categories?.certificate || [], id: "certificate" },
   ];
-  const hotUpdates = data?.snapshot?.hotUpdates?.length
-    ? data.snapshot.hotUpdates
-    : [...(categories?.latestJob || []), ...(categories?.admitCard || []), ...(categories?.result || [])];
+  const baseHot = data?.snapshot?.hotUpdates || [];
+  const fallbackPool = [
+    ...(categories?.latestJob || []),
+    ...(categories?.admitCard || []),
+    ...(categories?.result || []),
+  ];
+  const seenSlugs = new Set<string>();
+  const hotUpdates = [...baseHot, ...fallbackPool].filter((item) => {
+    const slug = getItemSlug(item);
+    if (seenSlugs.has(slug)) return false;
+    seenSlugs.add(slug);
+    return true;
+  });
   const quickLinks = query ? hotUpdates.filter((item) => item.title.toLowerCase().includes(query.toLowerCase())) : hotUpdates;
 
   return (
@@ -691,7 +701,7 @@ export default function PortalLanding() {
         <section className="mx-auto max-w-7xl px-4 pt-3.5 pb-4 sm:px-6 sm:pt-4 sm:pb-5 lg:px-8" aria-labelledby="quick-links-title">
           <div className="mb-3 flex items-center justify-center gap-3 text-center"><span className="hidden h-0.5 w-20 bg-blue-500 sm:block"></span><div><h2 id="quick-links-title" className="text-xl font-black leading-tight tracking-tight text-blue-950 sm:text-2xl">Quick Links</h2><p className="mt-0.5 text-xs font-medium leading-tight text-slate-600 sm:text-sm">Find what you are looking for</p></div><span className="hidden h-0.5 w-20 bg-blue-500 sm:block"></span></div>
           <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
-            {loading ? Array.from({ length: 8 }).map((_, index) => <div key={index} className="h-[54px] animate-pulse rounded-xl bg-slate-100"></div>) : quickLinks.slice(0, 8).map((item, index) => <Link key={`quick-${getItemSlug(item)}`} href={`/post/${getItemSlug(item)}`} target="_blank" rel="noopener noreferrer" className={`flex min-h-[54px] items-center gap-2.5 rounded-xl bg-gradient-to-r ${quickColors[index % quickColors.length]} px-3.5 py-2.5 text-white shadow-md transition hover:-translate-y-0.5 hover:shadow-lg`}>
+            {loading ? Array.from({ length: 16 }).map((_, index) => <div key={index} className="h-[54px] animate-pulse rounded-xl bg-slate-100"></div>) : quickLinks.slice(0, 16).map((item, index) => <Link key={`quick-${getItemSlug(item)}`} href={`/post/${getItemSlug(item)}`} target="_blank" rel="noopener noreferrer" className={`flex min-h-[54px] items-center gap-2.5 rounded-xl bg-gradient-to-r ${quickColors[index % quickColors.length]} px-3.5 py-2.5 text-white shadow-md transition hover:-translate-y-0.5 hover:shadow-lg`}>
               <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white/95 text-base text-blue-700"><i className="fa-solid fa-file-lines" aria-hidden="true"></i></span><span className="line-clamp-2 min-w-0 flex-1 text-xs font-extrabold leading-snug sm:text-[13px]">{item.title}</span><i className="fa-solid fa-arrow-right shrink-0 text-xs" aria-hidden="true"></i>
             </Link>)}
           </div>
