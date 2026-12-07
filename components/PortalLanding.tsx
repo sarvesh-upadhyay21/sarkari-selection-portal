@@ -39,6 +39,7 @@ export function PortalHeader({ onSearch }: { onSearch?: (query: string) => void 
   const [moreOpen, setMoreOpen] = useState(false);
   const [typingMenuOpen, setTypingMenuOpen] = useState(false);
   const [fontMenuOpen, setFontMenuOpen] = useState(false);
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const moreRef = useRef<HTMLDivElement>(null);
   const typingMenuRef = useRef<HTMLDivElement>(null);
@@ -99,7 +100,7 @@ export function PortalHeader({ onSearch }: { onSearch?: (query: string) => void 
 
   return (
     <header className="bg-white sticky top-0 z-40 shadow-sm">
-      <div className="bg-gradient-to-r from-slate-950 via-blue-950 to-slate-950 text-white border-b border-blue-900/50">
+      <div className="hidden md:block bg-gradient-to-r from-slate-950 via-blue-950 to-slate-950 text-white border-b border-blue-900/50">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-1.5 sm:px-6 lg:px-8">
           <div className="flex items-center gap-2 text-[11px] sm:text-xs font-semibold text-blue-100">
             <span className="relative flex h-2 w-2 shrink-0" aria-hidden="true">
@@ -151,6 +152,13 @@ export function PortalHeader({ onSearch }: { onSearch?: (query: string) => void 
             </span>
           </span>
         </Link>
+        <Link
+          href={isTypingPage ? "/" : "/typing"}
+          className="inline-flex md:hidden shrink-0 items-center gap-1.5 rounded-full border border-blue-200 bg-blue-50 px-3 py-1.5 text-[11px] font-black text-blue-950 shadow-sm hover:bg-blue-100 transition"
+        >
+          <i className={`fa-solid ${isTypingPage ? "fa-briefcase text-blue-700" : "fa-keyboard text-emerald-600"}`} aria-hidden="true"></i>
+          <span>{isTypingPage ? "Job Portal" : "RV Typing"}</span>
+        </Link>
         <div className="hidden items-center gap-4 text-right md:flex">
           <Link
             href={isTypingPage ? "/" : "/typing"}
@@ -185,7 +193,120 @@ export function PortalHeader({ onSearch }: { onSearch?: (query: string) => void 
 
       <nav className="bg-gradient-to-r from-blue-900 via-blue-800 to-blue-950 text-white shadow-md border-b border-blue-950/40" aria-label="Main navigation">
         <div className="mx-auto flex max-w-7xl flex-col gap-2 px-4 py-2 sm:px-6 lg:flex-row lg:items-center lg:gap-3 lg:px-8">
-          <div className="flex min-w-0 items-center gap-1.5 lg:flex-1">
+          <div className="flex items-center justify-between gap-2 lg:hidden">
+            <button
+              type="button"
+              onClick={() => setMobileNavOpen((prev) => !prev)}
+              aria-expanded={mobileNavOpen}
+              aria-label={mobileNavOpen ? "Close navigation menu" : "Open navigation menu"}
+              className="inline-flex h-9 items-center gap-2 rounded-full bg-white/10 hover:bg-white/20 px-3.5 text-xs font-bold text-white transition"
+            >
+              <i className={`fa-solid ${mobileNavOpen ? "fa-xmark" : "fa-bars"} text-sm`} aria-hidden="true"></i>
+              <span>Menu</span>
+            </button>
+            <div className="flex items-center gap-2">
+              <a
+                href="https://t.me/joinchat/K2xQGFV9Cob8W8dVYaBZgQ"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Join our Telegram group for latest information"
+                className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-[#229ED9] hover:bg-[#1b8ec4] text-white shadow-sm transition"
+              >
+                <i className="fa-brands fa-telegram text-sm" aria-hidden="true"></i>
+              </a>
+              <a
+                href="https://chat.whatsapp.com/LjV5mZlFvkVGXQwrs6YhKb"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Join our WhatsApp group for latest information"
+                className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-[#25D366] hover:bg-[#1ebe5d] text-slate-950 shadow-sm transition"
+              >
+                <i className="fa-brands fa-whatsapp text-sm" aria-hidden="true"></i>
+              </a>
+              {isTypingPage ? (
+                <button
+                  type="button"
+                  onClick={() => openAuthModal("login")}
+                  className="inline-flex h-8 shrink-0 items-center justify-center gap-1.5 rounded-full bg-amber-400 hover:bg-amber-300 px-3.5 text-xs font-black text-blue-950 shadow-sm transition"
+                >
+                  <i className="fa-solid fa-crown text-[11px]" aria-hidden="true"></i>
+                  <span>Login</span>
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setSearchOpen((open) => !open)}
+                  aria-label={searchOpen ? "Close search" : "Open search"}
+                  aria-expanded={searchOpen}
+                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-blue-600 text-white hover:bg-blue-500"
+                >
+                  <i className={`fa-solid ${searchOpen ? "fa-xmark" : "fa-magnifying-glass"}`} aria-hidden="true"></i>
+                </button>
+              )}
+            </div>
+          </div>
+
+          {mobileNavOpen && (
+            <div className="flex flex-col gap-1 rounded-xl bg-blue-950/80 p-2.5 border border-white/10 lg:hidden">
+              {isTypingPage ? (
+                <>
+                  <Link href="/typing" onClick={() => setMobileNavOpen(false)} className={`flex items-center gap-2.5 rounded-lg px-3 py-2 text-xs font-bold ${pathname === "/typing" ? "bg-amber-400 text-blue-950 font-black" : "text-white/90 hover:bg-white/10"}`}>
+                    <i className="fa-solid fa-keyboard w-4 text-center" aria-hidden="true"></i>
+                    <span>Typing Home</span>
+                  </Link>
+                  <Link href="/exam-mode" onClick={() => setMobileNavOpen(false)} className={`flex items-center gap-2.5 rounded-lg px-3 py-2 text-xs font-bold ${pathname.startsWith("/exam-mode") ? "bg-amber-400 text-blue-950 font-black" : "text-white/90 hover:bg-white/10"}`}>
+                    <i className="fa-solid fa-bullhorn w-4 text-center" aria-hidden="true"></i>
+                    <span>Exam Mode</span>
+                  </Link>
+                  <div className="rounded-lg bg-white/5 p-1.5 space-y-1">
+                    <div className="px-2 py-1 text-[10px] font-black uppercase tracking-wider text-blue-200">Typing Test</div>
+                    <Link href="/Typing/English-Typing-Test" onClick={() => setMobileNavOpen(false)} className="block rounded-md px-2.5 py-1.5 text-xs font-semibold text-white/90 hover:bg-white/10">English Typing</Link>
+                    <Link href="/Typing/HindiMangalTyping" onClick={() => setMobileNavOpen(false)} className="block rounded-md px-2.5 py-1.5 text-xs font-semibold text-white/90 hover:bg-white/10">Hindi (Mangal Font)</Link>
+                    <Link href="/Typing/HindiKrutiDevTyping" onClick={() => setMobileNavOpen(false)} className="block rounded-md px-2.5 py-1.5 text-xs font-semibold text-white/90 hover:bg-white/10">Hindi (Kruti dev Font)</Link>
+                    <Link href="/typing-test?lang=punjabi" onClick={() => setMobileNavOpen(false)} className="block rounded-md px-2.5 py-1.5 text-xs font-semibold text-white/90 hover:bg-white/10">Punjabi Typing</Link>
+                    <Link href="/typing-test?lang=marathi" onClick={() => setMobileNavOpen(false)} className="block rounded-md px-2.5 py-1.5 text-xs font-semibold text-white/90 hover:bg-white/10">Marathi Typing</Link>
+                  </div>
+                  <div className="rounded-lg bg-white/5 p-1.5 space-y-1">
+                    <div className="px-2 py-1 text-[10px] font-black uppercase tracking-wider text-blue-200">Font Converter</div>
+                    <Link href="/hindi-mangal-to-krutidev-font-converter" onClick={() => setMobileNavOpen(false)} className="block rounded-md px-2.5 py-1.5 text-xs font-semibold text-white/90 hover:bg-white/10">Mangal to Kruti dev</Link>
+                    <Link href="/hindi-krutidev-to-mangal-font-converter" onClick={() => setMobileNavOpen(false)} className="block rounded-md px-2.5 py-1.5 text-xs font-semibold text-white/90 hover:bg-white/10">Kruti dev to Mangal</Link>
+                  </div>
+                  <Link href="/typing-tutor?type=english" onClick={() => setMobileNavOpen(false)} className={`flex items-center gap-2.5 rounded-lg px-3 py-2 text-xs font-bold ${pathname.startsWith("/typing-tutor") ? "bg-amber-400 text-blue-950 font-black" : "text-white/90 hover:bg-white/10"}`}>
+                    <i className="fa-solid fa-graduation-cap w-4 text-center" aria-hidden="true"></i>
+                    <span>Typing Tutor</span>
+                  </Link>
+                  <Link href="/word-blaster" onClick={() => setMobileNavOpen(false)} className={`flex items-center gap-2.5 rounded-lg px-3 py-2 text-xs font-bold ${pathname.startsWith("/word-blaster") ? "bg-amber-400 text-blue-950 font-black" : "text-white/90 hover:bg-white/10"}`}>
+                    <i className="fa-solid fa-gamepad w-4 text-center" aria-hidden="true"></i>
+                    <span>Word Blaster</span>
+                  </Link>
+                  <Link href="/blog" onClick={() => setMobileNavOpen(false)} className={`flex items-center gap-2.5 rounded-lg px-3 py-2 text-xs font-bold ${pathname.startsWith("/blog") ? "bg-amber-400 text-blue-950 font-black" : "text-white/90 hover:bg-white/10"}`}>
+                    <i className="fa-solid fa-newspaper w-4 text-center" aria-hidden="true"></i>
+                    <span>Blog</span>
+                  </Link>
+                </>
+              ) : (
+                <>
+                  {links.map((link) => (
+                    <Link
+                      key={link.label}
+                      href={link.href}
+                      onClick={() => setMobileNavOpen(false)}
+                      className={`flex items-center gap-2.5 rounded-lg px-3 py-2 text-xs font-bold ${link.active ? "bg-amber-400 text-blue-950 font-black" : "text-white/90 hover:bg-white/10"}`}
+                    >
+                      <i className={`fa-solid ${link.icon} w-4 text-center`} aria-hidden="true"></i>
+                      <span>{link.label}</span>
+                    </Link>
+                  ))}
+                  <Link href="/exam-calendar" onClick={() => setMobileNavOpen(false)} className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-xs font-bold text-amber-300 hover:bg-white/10">
+                    <i className="fa-regular fa-calendar-days w-4 text-center" aria-hidden="true"></i>
+                    <span>Exam Calendar</span>
+                  </Link>
+                </>
+              )}
+            </div>
+          )}
+
+          <div className="hidden min-w-0 items-center gap-1.5 lg:flex lg:flex-1">
             {isTypingPage ? (
               <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5 py-0.5">
                 <Link
@@ -489,10 +610,10 @@ export default function PortalLanding() {
               <div className="mt-2.5 flex flex-wrap gap-x-4 gap-y-1 text-xs font-bold text-blue-950 sm:text-[13px]">
                 {["100% Genuine Info", "Fast Updates", "Easy Access", "Trusted by Millions"].map((value) => <span key={value} className="inline-flex items-center gap-1.5"><i className="fa-solid fa-circle-check text-emerald-600" aria-hidden="true"></i>{value}</span>)}
               </div>
-              <div className="mt-3.5 flex flex-wrap items-center gap-2">
+              <div className="mt-3.5 grid grid-cols-3 gap-1.5 sm:flex sm:flex-wrap sm:items-center sm:gap-2">
                 <Link
                   href="/typing-test"
-                  className="group rv-interactive-btn inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-emerald-500 via-green-600 to-amber-500 px-5 py-2 text-xs sm:text-sm font-black text-white shadow-md transition sm:w-auto"
+                  className="col-span-3 sm:col-span-1 group rv-interactive-btn inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-emerald-500 via-green-600 to-amber-500 px-5 py-2 text-xs sm:text-sm font-black text-white shadow-md transition sm:w-auto"
                 >
                   <span className="relative flex h-2 w-2" aria-hidden="true">
                     <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-amber-200 opacity-90"></span>
@@ -505,7 +626,7 @@ export default function PortalLanding() {
                 <Link
                   href="/exam-mode"
                   title="Browse all government updates"
-                  className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-full border border-blue-200 bg-white px-3.5 py-2 text-xs font-bold text-blue-800 shadow-sm hover:bg-blue-50 transition"
+                  className="inline-flex min-h-9 sm:min-h-10 items-center justify-center gap-1 rounded-full border border-blue-200 bg-white px-2 sm:px-3.5 py-1.5 sm:py-2 text-[11px] sm:text-xs font-bold text-blue-800 shadow-sm hover:bg-blue-50 transition whitespace-nowrap"
                 >
                   <i className="fa-solid fa-layer-group text-blue-600" aria-hidden="true"></i>
                   <span>All Updates</span>
@@ -513,7 +634,7 @@ export default function PortalLanding() {
                 <Link
                   href="/exam-calendar"
                   title="Exam Calendar"
-                  className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-full bg-blue-800 px-3.5 py-2 text-xs font-extrabold text-white shadow-sm hover:bg-blue-900 transition"
+                  className="inline-flex min-h-9 sm:min-h-10 items-center justify-center gap-1 rounded-full bg-blue-800 px-2 sm:px-3.5 py-1.5 sm:py-2 text-[11px] sm:text-xs font-extrabold text-white shadow-sm hover:bg-blue-900 transition whitespace-nowrap"
                 >
                   <i className="fa-regular fa-calendar-days" aria-hidden="true"></i>
                   <span>Exam Calendar</span>
@@ -522,7 +643,7 @@ export default function PortalLanding() {
                   type="button"
                   onClick={() => setAlertModalOpen(true)}
                   title="Get Job Alerts (Free / ₹100/yr)"
-                  className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-full bg-amber-400 px-3.5 py-2 text-xs font-black text-blue-950 shadow-sm hover:bg-amber-300 transition"
+                  className="inline-flex min-h-9 sm:min-h-10 items-center justify-center gap-1 rounded-full bg-amber-400 px-2 sm:px-3.5 py-1.5 sm:py-2 text-[11px] sm:text-xs font-black text-blue-950 shadow-sm hover:bg-amber-300 transition whitespace-nowrap"
                 >
                   <i className="fa-solid fa-bell" aria-hidden="true"></i>
                   <span>Job Alerts</span>
