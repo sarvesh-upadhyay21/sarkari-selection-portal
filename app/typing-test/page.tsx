@@ -512,16 +512,6 @@ function TypingTestContent() {
           ></textarea>
         </div>
 
-        {showAnimatedKeyboard && !isFullscreenActive && (
-          <div className="mt-4">
-            <AnimatedKeyboardHands
-              targetChar={testParagraph[typedInput.length] || " "}
-              showHindiLegends={testLang === "hindi"}
-              compact
-            />
-          </div>
-        )}
-
         <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 mt-3 shrink-0">
           <span className="text-sm font-semibold text-amber-600">{testStatusMsg}</span>
           <div className="flex items-center gap-2 sm:justify-end">

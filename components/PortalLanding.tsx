@@ -256,7 +256,7 @@ export function PortalHeader({ onSearch }: { onSearch?: (query: string) => void 
                   </Link>
                   <Link href="/exam-mode" onClick={() => setMobileNavOpen(false)} className={`flex items-center gap-2.5 rounded-lg px-3 py-2 text-xs font-bold ${pathname.startsWith("/exam-mode") ? "bg-amber-400 text-blue-950 font-black" : "text-white/90 hover:bg-white/10"}`}>
                     <i className="fa-solid fa-bullhorn w-4 text-center" aria-hidden="true"></i>
-                    <span>Exam Mode</span>
+                    <span>Exam Typing</span>
                   </Link>
                   <div className="rounded-lg bg-white/5 p-1.5 space-y-1">
                     <div className="px-2 py-1 text-[10px] font-black uppercase tracking-wider text-blue-200">Typing Test</div>
@@ -329,7 +329,7 @@ export function PortalHeader({ onSearch }: { onSearch?: (query: string) => void 
                   }`}
                 >
                   <i className="fa-solid fa-bullhorn text-[12px]" aria-hidden="true"></i>
-                  <span>Exam Mode</span>
+                  <span>Exam Typing</span>
                 </Link>
                 <div ref={typingMenuRef} className="relative shrink-0">
                   <button
