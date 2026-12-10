@@ -444,6 +444,31 @@ export async function scrapeSarkariResultLive(): Promise<LiveCrawlPayload> {
     });
   });
 
+  // The source periodically changes its homepage layout. When its dedicated
+  // "Latest Jobs" box is absent, recover job links from the live page rather
+  // than treating an otherwise valid snapshot as a total outage.
+  if (categories.latestJob.length === 0) {
+    const jobTerms = /\b(job|jobs|recruitment|recruit|vacancy|vacancies|online\s+form|apply\s+online|application)\b/i;
+    $("a").each((_, linkEl) => {
+      if (categories.latestJob.length >= 35) return;
+
+      const title = $(linkEl).text().replace(/\s+/g, " ").trim();
+      const rawHref = $(linkEl).attr("href")?.trim() || "";
+      if (!jobTerms.test(title) || isJunkOrViewMoreLink(title, rawHref)) return;
+
+      const dedupeKey = title.toLowerCase();
+      if (seenByCat.latestJob.has(dedupeKey)) return;
+      seenByCat.latestJob.add(dedupeKey);
+      categories.latestJob.push({
+        title,
+        slug: slugify(title),
+        url: toAbsoluteSarkariUrl(rawHref),
+        officialUrl: resolveOfficialGovUrl(title, rawHref),
+        badge: detectBadge(title) || "Online Form",
+      });
+    });
+  }
+
   // The source site's legacy quick-link markup is no longer consistent.
   // Use current live vacancies when those tiles are absent.
   if (hotUpdates.length === 0) {
@@ -781,14 +806,14 @@ export async function runRollingSarkariSync(options: { requirePersistentStorage?
   const { hotUpdates, categories: crawledCategories } = await scrapeSarkariResultLive();
   let categories = crawledCategories;
 
-  if (
-    categories.result.length === 0 ||
-    categories.admitCard.length === 0 ||
-    categories.latestJob.length === 0
-  ) {
+  if (categories.result.length === 0 || categories.admitCard.length === 0) {
     throw new Error(
-      `Aborted sync: core categories incomplete (Result: ${categories.result.length}, Admit Card: ${categories.admitCard.length}, Latest Job: ${categories.latestJob.length}). Previous active snapshot preserved.`
+      `Aborted sync: required categories incomplete (Result: ${categories.result.length}, Admit Card: ${categories.admitCard.length}). Previous active snapshot preserved.`
     );
+  }
+
+  if (categories.latestJob.length === 0) {
+    console.warn("[Sarkari sync] Latest Jobs was unavailable from the upstream source; saving the other live categories.");
   }
 
   // Keep optional lists from the last successful crawl when a source-page
