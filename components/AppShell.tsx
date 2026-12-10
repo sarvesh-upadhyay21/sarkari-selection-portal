@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import SiteNavbar from "./SiteNavbar";
 import SiteFooter from "./SiteFooter";
 import { PortalHeader } from "./PortalLanding";
+import PwaUpdater from "./PwaUpdater";
 
 interface AppShellContextValue {
   triggerToast: (msg: string) => void;
@@ -52,6 +53,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
 
   return (
     <AppShellContext.Provider value={{ triggerToast, openAuthModal, openFeedbackModal }}>
+      <PwaUpdater />
       {/* Toast Notification */}
       {toastMsg && (
         <div className="fixed bottom-4 left-4 right-4 sm:bottom-6 sm:left-auto sm:right-6 sm:max-w-sm z-50 bg-slate-900 text-white px-4 py-2.5 rounded-xl shadow-xl text-xs sm:text-sm font-semibold flex items-center space-x-2 border border-slate-700 animate-bounce">

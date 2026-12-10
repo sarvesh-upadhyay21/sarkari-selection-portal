@@ -3,6 +3,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import InstallAppButton from "./InstallAppButton";
 
 interface SiteNavbarProps {
   authButtonText: string;
@@ -338,6 +339,7 @@ export default function SiteNavbar({ authButtonText, onOpenAuth }: SiteNavbarPro
 
           {/* Right: Tablet Quick Switch + Auth + Mobile Toggle */}
           <div className="flex items-center gap-2 shrink-0">
+            <InstallAppButton />
             {isTypingSection ? (
               <Link
                 href="/"

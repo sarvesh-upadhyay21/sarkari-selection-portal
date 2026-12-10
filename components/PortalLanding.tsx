@@ -8,6 +8,7 @@ import { fetchSarkariUpdatesCached, getCachedSarkariUpdates } from "@/lib/client
 import AdBanner from "@/components/AdBanner";
 import JobAlertModal from "@/components/JobAlertModal";
 import { useAppShell } from "@/components/AppShell";
+import InstallAppButton from "@/components/InstallAppButton";
 
 const quickColors = [
   "from-rose-500 to-rose-700",
@@ -160,6 +161,7 @@ export function PortalHeader({ onSearch }: { onSearch?: (query: string) => void 
           <span>{isTypingPage ? "Job Portal" : "RV Typing"}</span>
         </Link>
         <div className="hidden items-center gap-4 text-right md:flex">
+          <InstallAppButton />
           <Link
             href={isTypingPage ? "/" : "/typing"}
             className="group rv-interactive-btn relative inline-flex items-center gap-2 rounded-xl border border-blue-200 bg-blue-50/90 hover:bg-blue-100 px-3.5 py-2 text-xs font-extrabold text-blue-950 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md"
@@ -205,6 +207,7 @@ export function PortalHeader({ onSearch }: { onSearch?: (query: string) => void 
               <span>Menu</span>
             </button>
             <div className="flex items-center gap-2">
+              <InstallAppButton compact />
               <a
                 href="https://t.me/joinchat/K2xQGFV9Cob8W8dVYaBZgQ"
                 target="_blank"
