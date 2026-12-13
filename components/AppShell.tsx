@@ -1,6 +1,6 @@
 "use client";
 
-import React, { createContext, useContext, useState } from "react";
+import React, { createContext, useContext, useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import SiteNavbar from "./SiteNavbar";
 import SiteFooter from "./SiteFooter";
@@ -26,6 +26,36 @@ export function useAppShell(): AppShellContextValue {
 export default function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const [toastMsg, setToastMsg] = useState<string | null>(null);
+  const [distractionFree, setDistractionFree] = useState(false);
+
+  useEffect(() => {
+    const syncDistractionFree = () => {
+      if (!pathname.startsWith("/exam-typing/")) {
+        setDistractionFree(false);
+        return;
+      }
+      const slug = pathname.split("/").filter(Boolean).pop();
+      if (!slug) {
+        setDistractionFree(false);
+        return;
+      }
+      try {
+        const saved = window.localStorage.getItem(`rvtyping-flow-${slug}`);
+        const step = saved ? (JSON.parse(saved) as { step?: string }).step : undefined;
+        setDistractionFree(step === "instructions" || step === "typing");
+      } catch (error) {
+        console.error("Could not read the typing test display state.", error);
+        setDistractionFree(false);
+      }
+    };
+    const handleStepChange = (event: Event) => {
+      const detail = (event as CustomEvent<boolean>).detail;
+      setDistractionFree(detail);
+    };
+    syncDistractionFree();
+    window.addEventListener("rvtyping:distraction-free", handleStepChange);
+    return () => window.removeEventListener("rvtyping:distraction-free", handleStepChange);
+  }, [pathname]);
 
   const [showAuthModal, setShowAuthModal] = useState(false);
   const [authMode, setAuthMode] = useState<"login" | "pricing">("login");
@@ -62,11 +92,11 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         </div>
       )}
 
-      {pathname.startsWith("/post/") || pathname.startsWith("/student-tools") || pathname.startsWith("/exam-calendar") || pathname.startsWith("/typing") || pathname.startsWith("/Typing") || pathname.startsWith("/hindi-") || pathname.startsWith("/exam-mode") || pathname.startsWith("/word-blaster") || pathname.startsWith("/tank-game") || pathname.startsWith("/car-race") || pathname.startsWith("/tools") || pathname.startsWith("/blog") ? (
+      {!distractionFree && (pathname.startsWith("/post/") || pathname.startsWith("/student-tools") || pathname.startsWith("/exam-calendar") || pathname.startsWith("/typing") || pathname.startsWith("/Typing") || pathname.startsWith("/hindi-") || pathname.startsWith("/exam-mode") || pathname.startsWith("/word-blaster") || pathname.startsWith("/tank-game") || pathname.startsWith("/car-race") || pathname.startsWith("/tools") || pathname.startsWith("/blog")) ? (
         <PortalHeader />
-      ) : (
+      ) : !distractionFree ? (
         pathname !== "/" && <SiteNavbar authButtonText={authButtonText} onOpenAuth={openAuthModal} />
-      )}
+      ) : null}
 
       {/* AUTH & SUBSCRIPTION MODAL (₹100/mo + 1 Week Free) */}
       {showAuthModal && (
@@ -235,9 +265,9 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         </div>
       )}
 
-      <main className={pathname === "/" ? "flex-grow w-full" : "flex-grow max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 pt-3 pb-6 sm:pt-4 sm:pb-8 lg:pt-5 lg:pb-8"}>{children}</main>
+      <main className={distractionFree ? "min-h-screen w-full flex-grow" : pathname === "/" ? "flex-grow w-full" : "flex-grow max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 pt-3 pb-6 sm:pt-4 sm:pb-8 lg:pt-5 lg:pb-8"}>{children}</main>
 
-      <SiteFooter onOpenFeedback={openFeedbackModal} />
+      {!distractionFree && <SiteFooter onOpenFeedback={openFeedbackModal} />}
     </AppShellContext.Provider>
   );
 }

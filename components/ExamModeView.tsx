@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
 import { examPatterns, type ExamPattern } from "@/lib/typingData";
 
 const POPULAR_EXAMS = [
@@ -71,6 +72,7 @@ function getDeterministicCount(id: string): number {
 }
 
 export default function ExamModeView() {
+  const router = useRouter();
   const [search, setSearch] = useState("");
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
   const [catSearch, setCatSearch] = useState("");
@@ -468,7 +470,7 @@ export default function ExamModeView() {
             <button
               key={pattern.id}
               type="button"
-              onClick={() => setSetupExam(pattern)}
+              onClick={() => router.push(`/exam-typing/${pattern.id}`)}
               className="group flex flex-col justify-between rounded-xl border border-slate-300 bg-white p-4 text-left shadow-sm transition hover:-translate-y-0.5 hover:border-blue-600 hover:shadow-md"
             >
               <div>
