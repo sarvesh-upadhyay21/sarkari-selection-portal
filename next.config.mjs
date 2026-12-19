@@ -11,6 +11,9 @@ const nextConfig = {
       { source: "/Typing/English-Typing-Test", destination: "/typing-test?lang=english" },
       { source: "/Typing/HindiMangalTyping", destination: "/typing-test?lang=hindi" },
       { source: "/Typing/HindiKrutiDevTyping", destination: "/typing-test?lang=hindi" },
+      { source: "/Typing-Tutor/English-Typing", destination: "/typing-tutor?type=english" },
+      { source: "/Typing-Tutor/HindiMangalTyping", destination: "/typing-tutor?type=mangal" },
+      { source: "/Typing-Tutor/HindiKrutiDevTyping", destination: "/typing-tutor?type=krutidev" },
       { source: "/hindi-mangal-to-krutidev-font-converter", destination: "/tools?tool=converter" },
       { source: "/hindi-krutidev-to-mangal-font-converter", destination: "/tools?tool=converter" },
     ];

@@ -40,11 +40,13 @@ export function PortalHeader({ onSearch }: { onSearch?: (query: string) => void 
   const [moreOpen, setMoreOpen] = useState(false);
   const [typingMenuOpen, setTypingMenuOpen] = useState(false);
   const [fontMenuOpen, setFontMenuOpen] = useState(false);
+  const [tutorMenuOpen, setTutorMenuOpen] = useState(false);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const moreRef = useRef<HTMLDivElement>(null);
   const typingMenuRef = useRef<HTMLDivElement>(null);
   const fontMenuRef = useRef<HTMLDivElement>(null);
+  const tutorMenuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -56,6 +58,9 @@ export function PortalHeader({ onSearch }: { onSearch?: (query: string) => void 
       }
       if (fontMenuRef.current && !fontMenuRef.current.contains(event.target as Node)) {
         setFontMenuOpen(false);
+      }
+      if (tutorMenuRef.current && !tutorMenuRef.current.contains(event.target as Node)) {
+        setTutorMenuOpen(false);
       }
     };
     document.addEventListener("mousedown", handleClickOutside);
@@ -274,10 +279,12 @@ export function PortalHeader({ onSearch }: { onSearch?: (query: string) => void 
                     <Link href="/hindi-mangal-to-krutidev-font-converter" onClick={() => setMobileNavOpen(false)} className="block rounded-md px-2.5 py-1.5 text-xs font-semibold text-white/90 hover:bg-white/10">Mangal to Kruti dev</Link>
                     <Link href="/hindi-krutidev-to-mangal-font-converter" onClick={() => setMobileNavOpen(false)} className="block rounded-md px-2.5 py-1.5 text-xs font-semibold text-white/90 hover:bg-white/10">Kruti dev to Mangal</Link>
                   </div>
-                  <Link href="/typing-tutor?type=english" onClick={() => setMobileNavOpen(false)} className={`flex items-center gap-2.5 rounded-lg px-3 py-2 text-xs font-bold ${pathname.startsWith("/typing-tutor") ? "bg-amber-400 text-blue-950 font-black" : "text-white/90 hover:bg-white/10"}`}>
-                    <i className="fa-solid fa-graduation-cap w-4 text-center" aria-hidden="true"></i>
-                    <span>Typing Tutor</span>
-                  </Link>
+                  <div className="rounded-lg bg-white/5 p-1.5 space-y-1">
+                    <div className="px-2 py-1 text-[10px] font-black uppercase tracking-wider text-blue-200">Typing Tutor</div>
+                    <Link href="/Typing-Tutor/English-Typing" onClick={() => setMobileNavOpen(false)} className="block rounded-md px-2.5 py-1.5 text-xs font-semibold text-white/90 hover:bg-white/10">English Typing</Link>
+                    <Link href="/Typing-Tutor/HindiMangalTyping" onClick={() => setMobileNavOpen(false)} className="block rounded-md px-2.5 py-1.5 text-xs font-semibold text-white/90 hover:bg-white/10">Hindi (Mangal Font) Typing</Link>
+                    <Link href="/Typing-Tutor/HindiKrutiDevTyping" onClick={() => setMobileNavOpen(false)} className="block rounded-md px-2.5 py-1.5 text-xs font-semibold text-white/90 hover:bg-white/10">Hindi (Kruti dev Font) Typing</Link>
+                  </div>
                   <Link href="/word-blaster" onClick={() => setMobileNavOpen(false)} className={`flex items-center gap-2.5 rounded-lg px-3 py-2 text-xs font-bold ${pathname.startsWith("/word-blaster") ? "bg-amber-400 text-blue-950 font-black" : "text-white/90 hover:bg-white/10"}`}>
                     <i className="fa-solid fa-gamepad w-4 text-center" aria-hidden="true"></i>
                     <span>Word Blaster</span>
@@ -340,6 +347,7 @@ export function PortalHeader({ onSearch }: { onSearch?: (query: string) => void 
                     onClick={() => {
                       setTypingMenuOpen((value) => !value);
                       setFontMenuOpen(false);
+                      setTutorMenuOpen(false);
                     }}
                     aria-expanded={typingMenuOpen}
                     className={`flex h-9 items-center gap-2 rounded-full px-3 text-xs font-bold transition-all duration-150 whitespace-nowrap ${
@@ -383,6 +391,7 @@ export function PortalHeader({ onSearch }: { onSearch?: (query: string) => void 
                     onClick={() => {
                       setFontMenuOpen((value) => !value);
                       setTypingMenuOpen(false);
+                      setTutorMenuOpen(false);
                     }}
                     aria-expanded={fontMenuOpen}
                     className={`flex h-9 items-center gap-2 rounded-full px-3 text-xs font-bold transition-all duration-150 whitespace-nowrap ${
@@ -408,17 +417,42 @@ export function PortalHeader({ onSearch }: { onSearch?: (query: string) => void 
                     </div>
                   )}
                 </div>
-                <Link
-                  href="/typing-tutor?type=english"
-                  className={`group flex h-9 shrink-0 items-center gap-2 rounded-full px-3 text-xs font-bold transition-all duration-150 whitespace-nowrap ${
-                    pathname.startsWith("/typing-tutor")
-                      ? "bg-amber-400 text-blue-950 font-black shadow-sm"
-                      : "text-white/90 hover:text-white hover:bg-white/15"
-                  }`}
-                >
-                  <i className="fa-solid fa-graduation-cap text-[12px]" aria-hidden="true"></i>
-                  <span>Typing Tutor</span>
-                </Link>
+                <div ref={tutorMenuRef} className="relative shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setTutorMenuOpen((value) => !value);
+                      setTypingMenuOpen(false);
+                      setFontMenuOpen(false);
+                    }}
+                    aria-expanded={tutorMenuOpen}
+                    className={`flex h-9 items-center gap-2 rounded-full px-3 text-xs font-bold transition-all duration-150 whitespace-nowrap ${
+                      pathname.startsWith("/typing-tutor") || pathname.startsWith("/Typing-Tutor")
+                        ? "bg-amber-400 text-blue-950 font-black shadow-sm"
+                        : "text-white/90 hover:text-white hover:bg-white/15"
+                    }`}
+                  >
+                    <i className="fa-solid fa-graduation-cap text-[12px]" aria-hidden="true"></i>
+                    <span>Typing Tutor</span>
+                    <i className={`fa-solid fa-caret-down text-[11px] transition-transform ${tutorMenuOpen ? "rotate-180" : ""}`} aria-hidden="true"></i>
+                  </button>
+                  {tutorMenuOpen && (
+                    <div className="absolute left-0 top-full z-30 mt-2 w-64 rounded-xl border border-slate-200 bg-white p-1.5 text-slate-800 shadow-xl">
+                      <Link href="/Typing-Tutor/English-Typing" onClick={() => setTutorMenuOpen(false)} className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-bold text-slate-800 hover:bg-blue-50 hover:text-blue-800">
+                        <i className="fa-solid fa-keyboard text-blue-600 w-4 text-center" aria-hidden="true"></i>
+                        <span>English Typing</span>
+                      </Link>
+                      <Link href="/Typing-Tutor/HindiMangalTyping" onClick={() => setTutorMenuOpen(false)} className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-bold text-slate-800 hover:bg-blue-50 hover:text-blue-800">
+                        <i className="fa-solid fa-language text-amber-600 w-4 text-center" aria-hidden="true"></i>
+                        <span>Hindi (Mangal Font) Typing</span>
+                      </Link>
+                      <Link href="/Typing-Tutor/HindiKrutiDevTyping" onClick={() => setTutorMenuOpen(false)} className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-bold text-slate-800 hover:bg-blue-50 hover:text-blue-800">
+                        <i className="fa-solid fa-font text-emerald-600 w-4 text-center" aria-hidden="true"></i>
+                        <span>Hindi (Kruti dev Font) Typing</span>
+                      </Link>
+                    </div>
+                  )}
+                </div>
                 <Link
                   href="/word-blaster"
                   className={`group flex h-9 shrink-0 items-center gap-2 rounded-full px-3 text-xs font-bold transition-all duration-150 whitespace-nowrap ${

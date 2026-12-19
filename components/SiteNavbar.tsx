@@ -21,9 +21,9 @@ const TYPING_TEST_LINKS = [
 ];
 
 const TUTOR_LINKS = [
-  { label: "English Tutor", href: "/typing-tutor?type=english", icon: "fa-keyboard" },
-  { label: "KrutiDev Hindi Tutor", href: "/typing-tutor?type=krutidev", icon: "fa-font" },
-  { label: "Mangal Inscript Tutor", href: "/typing-tutor?type=mangal", icon: "fa-language" },
+  { label: "English Typing", href: "/Typing-Tutor/English-Typing", icon: "fa-keyboard" },
+  { label: "Hindi (Mangal Font) Typing", href: "/Typing-Tutor/HindiMangalTyping", icon: "fa-language" },
+  { label: "Hindi (Kruti dev Font) Typing", href: "/Typing-Tutor/HindiKrutiDevTyping", icon: "fa-font" },
 ];
 
 const GAMES_LINKS = [
@@ -35,6 +35,7 @@ const GAMES_LINKS = [
 export default function SiteNavbar({ authButtonText, onOpenAuth }: SiteNavbarProps) {
   const pathname = usePathname();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [mobileTutorOpen, setMobileTutorOpen] = useState(false);
   const [openDropdown, setOpenDropdown] = useState<DropdownKey>(null);
   const navRef = useRef<HTMLElement>(null);
 
@@ -203,21 +204,22 @@ export default function SiteNavbar({ authButtonText, onOpenAuth }: SiteNavbarPro
                 onMouseEnter={() => setOpenDropdown("tutor")}
                 onMouseLeave={() => setOpenDropdown(null)}
               >
-                <Link
-                  href="/typing-tutor"
-                  onClick={() => setOpenDropdown(null)}
+                <button
+                  type="button"
+                  onClick={() => setOpenDropdown((prev) => (prev === "tutor" ? null : "tutor"))}
+                  aria-expanded={openDropdown === "tutor"}
                   className={navItemClass(isTutor)}
                 >
                   <i className="fa-solid fa-chalkboard-user text-xs"></i>
                   <span>Typing Tutor</span>
                   <i
-                    className={`fa-solid fa-chevron-down text-[10px] opacity-80 transition-transform duration-150 ${
+                    className={`fa-solid fa-caret-down text-[11px] opacity-85 transition-transform duration-150 ${
                       openDropdown === "tutor" ? "rotate-180" : ""
                     }`}
                   ></i>
-                </Link>
+                </button>
                 {openDropdown === "tutor" && (
-                  <div className="absolute left-0 top-full pt-2 w-56 z-50">
+                  <div className="absolute left-0 top-full pt-2 w-64 z-50">
                     <div className="bg-white text-slate-800 rounded-2xl shadow-xl py-1.5 px-1.5 border border-slate-200/90 ring-1 ring-slate-900/5">
                       {TUTOR_LINKS.map((item) => (
                         <Link
@@ -432,10 +434,42 @@ export default function SiteNavbar({ authButtonText, onOpenAuth }: SiteNavbarPro
                 <span>Exam Mode</span>
               </Link>
 
-              <Link href="/typing-tutor" onClick={() => setMobileMenuOpen(false)} className={mobileItemClass(isTutor)}>
-                <i className="fa-solid fa-chalkboard-user w-5 text-center"></i>
-                <span>Typing Tutor</span>
-              </Link>
+              <div className="sm:col-span-2 space-y-1.5">
+                <button
+                  type="button"
+                  onClick={() => setMobileTutorOpen((prev) => !prev)}
+                  aria-expanded={mobileTutorOpen}
+                  className={`${mobileItemClass(isTutor)} justify-between`}
+                >
+                  <span className="flex items-center gap-3">
+                    <i className="fa-solid fa-chalkboard-user w-5 text-center"></i>
+                    <span>Typing Tutor</span>
+                  </span>
+                  <i
+                    className={`fa-solid fa-caret-down text-xs transition-transform duration-150 ${
+                      mobileTutorOpen ? "rotate-180" : ""
+                    }`}
+                  ></i>
+                </button>
+                {mobileTutorOpen && (
+                  <div className="pl-4 grid grid-cols-1 sm:grid-cols-3 gap-1.5">
+                    {TUTOR_LINKS.map((sub) => (
+                      <Link
+                        key={sub.href}
+                        href={sub.href}
+                        onClick={() => {
+                          setMobileMenuOpen(false);
+                          setMobileTutorOpen(false);
+                        }}
+                        className="flex items-center gap-2 text-xs font-semibold text-blue-100 hover:text-white py-2 px-3 rounded-xl bg-white/10 hover:bg-white/15 transition"
+                      >
+                        <i className={`fa-solid ${sub.icon} text-emerald-300 text-[11px]`}></i>
+                        <span>{sub.label}</span>
+                      </Link>
+                    ))}
+                  </div>
+                )}
+              </div>
 
               <Link href="/tools?tool=translator" onClick={() => setMobileMenuOpen(false)} className={mobileItemClass(false)}>
                 <i className="fa-solid fa-language w-5 text-center"></i>
@@ -466,6 +500,26 @@ export default function SiteNavbar({ authButtonText, onOpenAuth }: SiteNavbarPro
                 <i className="fa-solid fa-circle-question w-5 text-center"></i>
                 <span>Blog &amp; FAQ</span>
               </Link>
+            </div>
+
+            {/* Typing Tutor Submenu */}
+            <div className="pt-2 border-t border-white/10">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-blue-300/80 px-1 mb-2">
+                Typing Tutor
+              </p>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-1.5">
+                {TUTOR_LINKS.map((sub) => (
+                  <Link
+                    key={sub.href}
+                    href={sub.href}
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="flex items-center gap-2 text-xs font-semibold text-blue-100 hover:text-white py-2 px-3 rounded-xl bg-white/5 hover:bg-white/12 transition"
+                  >
+                    <i className={`fa-solid ${sub.icon} text-emerald-300 text-[11px]`}></i>
+                    <span>{sub.label}</span>
+                  </Link>
+                ))}
+              </div>
             </div>
 
             {/* Quick Language Shortcuts */}
