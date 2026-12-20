@@ -184,19 +184,19 @@ function HandSvg({ side, activeFinger }: { side: "left" | "right"; activeFinger:
   const fingers =
     side === "left"
       ? [
-          { id: "pinky", x: 18, y: 34, h: 48 },
-          { id: "ring", x: 40, y: 18, h: 60 },
-          { id: "middle", x: 64, y: 10, h: 66 },
-          { id: "index", x: 88, y: 20, h: 58 },
-          { id: "thumb", x: 112, y: 58, h: 38, rotate: 24 },
-        ]
+        { id: "pinky", x: 18, y: 34, h: 48 },
+        { id: "ring", x: 40, y: 18, h: 60 },
+        { id: "middle", x: 64, y: 10, h: 66 },
+        { id: "index", x: 88, y: 20, h: 58 },
+        { id: "thumb", x: 112, y: 58, h: 38, rotate: 24 },
+      ]
       : [
-          { id: "thumb", x: 12, y: 58, h: 38, rotate: -24 },
-          { id: "index", x: 36, y: 20, h: 58 },
-          { id: "middle", x: 60, y: 10, h: 66 },
-          { id: "ring", x: 84, y: 18, h: 60 },
-          { id: "pinky", x: 106, y: 34, h: 48 },
-        ];
+        { id: "thumb", x: 12, y: 58, h: 38, rotate: -24 },
+        { id: "index", x: 36, y: 20, h: 58 },
+        { id: "middle", x: 60, y: 10, h: 66 },
+        { id: "ring", x: 84, y: 18, h: 60 },
+        { id: "pinky", x: 106, y: 34, h: 48 },
+      ];
 
   return (
     <svg viewBox="0 0 142 135" className="h-24 w-28 sm:h-28 sm:w-32 select-none" aria-hidden="true">
@@ -217,9 +217,8 @@ function HandSvg({ side, activeFinger }: { side: "left" | "right"; activeFinger:
         return (
           <g
             key={f.id}
-            transform={`${f.rotate ? `rotate(${f.rotate} ${f.x + 8} ${f.y + 18})` : ""} ${
-              active ? "translate(0 -7)" : ""
-            }`}
+            transform={`${f.rotate ? `rotate(${f.rotate} ${f.x + 8} ${f.y + 18})` : ""} ${active ? "translate(0 -7)" : ""
+              }`}
             className="transition-transform duration-150"
           >
             <rect
@@ -360,8 +359,8 @@ export default function AnimatedKeyboardHands({
     effectiveMode === "mangal"
       ? "Hindi (Mangal Inscript)"
       : effectiveMode === "krutidev"
-      ? "Hindi (KrutiDev 010)"
-      : "English (QWERTY)";
+        ? "Hindi (KrutiDev 010)"
+        : "English (QWERTY)";
 
   const { leftSrc, rightSrc } = useMemo(() => resolveHandImages(keyId, shiftSide), [keyId, shiftSide]);
 
@@ -408,15 +407,13 @@ export default function AnimatedKeyboardHands({
                     return (
                       <div
                         key={key.id}
-                        className={`relative flex h-9 sm:h-10 ${
-                          key.widthClass || "w-9 sm:w-10"
-                        } select-none flex-col items-center justify-center rounded-md border text-[10px] font-bold transition-all duration-100 sm:text-xs ${
-                          isWrong
+                        className={`relative flex h-9 sm:h-10 ${key.widthClass || "w-9 sm:w-10"
+                          } select-none flex-col items-center justify-center rounded-md border text-[10px] font-bold transition-all duration-100 sm:text-xs ${isWrong
                             ? "z-10 scale-105 border-red-400 bg-red-600 text-white shadow-[0_0_14px_rgba(239,68,68,0.85)] ring-2 ring-red-300"
                             : active
                               ? "z-10 -translate-y-0.5 scale-105 border-cyan-300 bg-blue-600 text-white shadow-[0_0_16px_rgba(37,99,235,0.85)] ring-2 ring-cyan-300"
                               : "border-neutral-700 bg-[#0d0d0f] text-white/95 shadow-sm"
-                        }`}
+                          }`}
                       >
                         {key.shiftLabel && (
                           <span className={`text-[8px] leading-none ${active || isWrong ? "text-white/90" : "text-neutral-400"}`}>
@@ -491,13 +488,11 @@ export default function AnimatedKeyboardHands({
                 return (
                   <div
                     key={key.id}
-                    className={`relative flex ${compact ? "h-8 sm:h-9" : "h-9 sm:h-11"} ${
-                      key.widthClass || "w-8 sm:w-10"
-                    } select-none flex-col items-center justify-center rounded-lg border border-b-[3px] text-[11px] font-extrabold transition-all duration-150 sm:text-xs ${
-                      active
+                    className={`relative flex ${compact ? "h-8 sm:h-9" : "h-9 sm:h-11"} ${key.widthClass || "w-8 sm:w-10"
+                      } select-none flex-col items-center justify-center rounded-lg border border-b-[3px] text-[11px] font-extrabold transition-all duration-150 sm:text-xs ${active
                         ? "z-10 -translate-y-0.5 scale-105 border-amber-400 border-b-amber-500 bg-blue-700 text-white shadow-lg ring-2 ring-amber-300"
                         : `border-slate-300 ${FINGER_COLORS[key.finger]} bg-white text-slate-800 shadow-sm`
-                    }`}
+                      }`}
                   >
                     {key.shiftLabel && (
                       <span className={`text-[9px] leading-none ${active ? "text-amber-200" : "text-slate-400"}`}>

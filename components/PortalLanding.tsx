@@ -100,12 +100,21 @@ export function PortalHeader({ onSearch }: { onSearch?: (query: string) => void 
   const [typingMenuOpen, setTypingMenuOpen] = useState(false);
   const [fontMenuOpen, setFontMenuOpen] = useState(false);
   const [tutorMenuOpen, setTutorMenuOpen] = useState(false);
+  const [gameMenuOpen, setGameMenuOpen] = useState(false);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
+  const [activeToolParam, setActiveToolParam] = useState<string | null>(null);
   const moreRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const params = new URLSearchParams(window.location.search);
+    setActiveToolParam(params.get("tool"));
+  }, [pathname]);
   const typingMenuRef = useRef<HTMLDivElement>(null);
   const fontMenuRef = useRef<HTMLDivElement>(null);
   const tutorMenuRef = useRef<HTMLDivElement>(null);
+  const gameMenuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -120,6 +129,9 @@ export function PortalHeader({ onSearch }: { onSearch?: (query: string) => void 
       }
       if (tutorMenuRef.current && !tutorMenuRef.current.contains(event.target as Node)) {
         setTutorMenuOpen(false);
+      }
+      if (gameMenuRef.current && !gameMenuRef.current.contains(event.target as Node)) {
+        setGameMenuOpen(false);
       }
     };
     document.addEventListener("mousedown", handleClickOutside);
@@ -146,22 +158,22 @@ export function PortalHeader({ onSearch }: { onSearch?: (query: string) => void 
 
   const links = isTypingPage
     ? [
-        { label: "Typing Home", href: "/typing", icon: "fa-keyboard", active: pathname === "/typing" },
-        { label: "Exam Mode", href: "/exam-mode", icon: "fa-bullhorn", active: pathname.startsWith("/exam-mode") },
-        { label: "Typing Tutor", href: "/typing-tutor?type=english", icon: "fa-graduation-cap", active: pathname.startsWith("/typing-tutor") },
-        { label: "Word Blaster", href: "/word-blaster", icon: "fa-gamepad", active: pathname.startsWith("/word-blaster") },
-        { label: "Blog", href: "/blog", icon: "fa-newspaper", active: pathname.startsWith("/blog") },
-      ]
+      { label: "Typing Home", href: "/typing", icon: "fa-keyboard", active: pathname === "/typing" },
+      { label: "Exam Mode", href: "/exam-mode", icon: "fa-bullhorn", active: pathname.startsWith("/exam-mode") },
+      { label: "Typing Tutor", href: "/typing-tutor?type=english", icon: "fa-graduation-cap", active: pathname.startsWith("/typing-tutor") },
+      { label: "Word Blaster", href: "/word-blaster", icon: "fa-gamepad", active: pathname.startsWith("/word-blaster") },
+      { label: "Blog", href: "/blog", icon: "fa-newspaper", active: pathname.startsWith("/blog") },
+    ]
     : [
-        { label: "Home", href: "/", icon: "fa-house", active: pathname === "/" },
-        { label: "Latest Jobs", href: "/#latest-jobs", icon: "fa-briefcase" },
-        { label: "Admit Cards", href: "/#admit-cards", icon: "fa-address-card" },
-        { label: "Results", href: "/#results", icon: "fa-trophy" },
-        { label: "Admissions", href: "/#admissions", icon: "fa-graduation-cap" },
-        { label: "Syllabus", href: "/#syllabus", icon: "fa-book-open" },
-        { label: "Answer Keys", href: "/#answer-keys", icon: "fa-file-lines" },
-        { label: "Tools", href: "/student-tools", icon: "fa-screwdriver-wrench", active: isToolsPage },
-      ];
+      { label: "Home", href: "/", icon: "fa-house", active: pathname === "/" },
+      { label: "Latest Jobs", href: "/#latest-jobs", icon: "fa-briefcase" },
+      { label: "Admit Cards", href: "/#admit-cards", icon: "fa-address-card" },
+      { label: "Results", href: "/#results", icon: "fa-trophy" },
+      { label: "Admissions", href: "/#admissions", icon: "fa-graduation-cap" },
+      { label: "Syllabus", href: "/#syllabus", icon: "fa-book-open" },
+      { label: "Answer Keys", href: "/#answer-keys", icon: "fa-file-lines" },
+      { label: "Tools", href: "/student-tools", icon: "fa-screwdriver-wrench", active: isToolsPage },
+    ];
 
   return (
     <header className="bg-white sticky top-0 z-40 shadow-sm">
@@ -345,17 +357,24 @@ export function PortalHeader({ onSearch }: { onSearch?: (query: string) => void 
                     <div className="px-2 py-1 text-[10px] font-black uppercase tracking-wider text-blue-200">Font Converter</div>
                     <Link href="/hindi-mangal-to-krutidev-font-converter" onClick={() => setMobileNavOpen(false)} className="block rounded-md px-2.5 py-1.5 text-xs font-semibold text-white/90 hover:bg-white/10">Mangal to Kruti dev</Link>
                     <Link href="/hindi-krutidev-to-mangal-font-converter" onClick={() => setMobileNavOpen(false)} className="block rounded-md px-2.5 py-1.5 text-xs font-semibold text-white/90 hover:bg-white/10">Kruti dev to Mangal</Link>
+                    <Link href="/tools?tool=converter" onClick={() => setMobileNavOpen(false)} className="block rounded-md px-2.5 py-1.5 text-xs font-semibold text-white/90 hover:bg-white/10">All Converters (Chanakya / Shusha)</Link>
                   </div>
+                  <Link href="/tools?tool=translator" onClick={() => setMobileNavOpen(false)} className={`flex items-center gap-2.5 rounded-lg px-3 py-2 text-xs font-bold ${pathname.startsWith("/tools") ? "bg-amber-400 text-blue-950 font-black" : "text-white/90 hover:bg-white/10"}`}>
+                    <i className="fa-solid fa-language w-4 text-center" aria-hidden="true"></i>
+                    <span>Translator</span>
+                  </Link>
                   <div className="rounded-lg bg-white/5 p-1.5 space-y-1">
                     <div className="px-2 py-1 text-[10px] font-black uppercase tracking-wider text-blue-200">Typing Tutor</div>
                     <Link href="/Typing-Tutor/English-Typing" onClick={() => setMobileNavOpen(false)} className="block rounded-md px-2.5 py-1.5 text-xs font-semibold text-white/90 hover:bg-white/10">English Typing</Link>
                     <Link href="/Typing-Tutor/HindiMangalTyping" onClick={() => setMobileNavOpen(false)} className="block rounded-md px-2.5 py-1.5 text-xs font-semibold text-white/90 hover:bg-white/10">Hindi (Mangal Font) Typing</Link>
                     <Link href="/Typing-Tutor/HindiKrutiDevTyping" onClick={() => setMobileNavOpen(false)} className="block rounded-md px-2.5 py-1.5 text-xs font-semibold text-white/90 hover:bg-white/10">Hindi (Kruti dev Font) Typing</Link>
                   </div>
-                  <Link href="/word-blaster" onClick={() => setMobileNavOpen(false)} className={`flex items-center gap-2.5 rounded-lg px-3 py-2 text-xs font-bold ${pathname.startsWith("/word-blaster") ? "bg-amber-400 text-blue-950 font-black" : "text-white/90 hover:bg-white/10"}`}>
-                    <i className="fa-solid fa-gamepad w-4 text-center" aria-hidden="true"></i>
-                    <span>Word Blaster</span>
-                  </Link>
+                  <div className="rounded-lg bg-white/5 p-1.5 space-y-1">
+                    <div className="px-2 py-1 text-[10px] font-black uppercase tracking-wider text-amber-300">Game</div>
+                    <Link href="/car-race" onClick={() => setMobileNavOpen(false)} className="block rounded-md px-2.5 py-1.5 text-xs font-semibold text-white/90 hover:bg-white/10">Car Race</Link>
+                    <Link href="/word-blaster" onClick={() => setMobileNavOpen(false)} className="block rounded-md px-2.5 py-1.5 text-xs font-semibold text-white/90 hover:bg-white/10">Word Blaster</Link>
+                    <Link href="/tank-game" onClick={() => setMobileNavOpen(false)} className="block rounded-md px-2.5 py-1.5 text-xs font-semibold text-white/90 hover:bg-white/10">Tank Defender</Link>
+                  </div>
                   <Link href="/blog" onClick={() => setMobileNavOpen(false)} className={`flex items-center gap-2.5 rounded-lg px-3 py-2 text-xs font-bold ${pathname.startsWith("/blog") ? "bg-amber-400 text-blue-950 font-black" : "text-white/90 hover:bg-white/10"}`}>
                     <i className="fa-solid fa-newspaper w-4 text-center" aria-hidden="true"></i>
                     <span>Blog</span>
@@ -388,22 +407,20 @@ export function PortalHeader({ onSearch }: { onSearch?: (query: string) => void 
               <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5 py-0.5">
                 <Link
                   href="/typing"
-                  className={`group flex h-9 shrink-0 items-center gap-2 rounded-full px-3 text-xs font-bold transition-all duration-150 whitespace-nowrap ${
-                    pathname === "/typing"
-                      ? "bg-amber-400 text-blue-950 font-black shadow-sm"
-                      : "text-white/90 hover:text-white hover:bg-white/15"
-                  }`}
+                  className={`group flex h-9 shrink-0 items-center gap-2 rounded-full px-3 text-xs font-bold transition-all duration-150 whitespace-nowrap ${pathname === "/typing"
+                    ? "bg-amber-400 text-blue-950 font-black shadow-sm"
+                    : "text-white/90 hover:text-white hover:bg-white/15"
+                    }`}
                 >
                   <i className="fa-solid fa-keyboard text-[12px]" aria-hidden="true"></i>
                   <span>Typing Home</span>
                 </Link>
                 <Link
                   href="/exam-mode"
-                  className={`group flex h-9 shrink-0 items-center gap-2 rounded-full px-3 text-xs font-bold transition-all duration-150 whitespace-nowrap ${
-                    pathname.startsWith("/exam-mode")
-                      ? "bg-amber-400 text-blue-950 font-black shadow-sm"
-                      : "text-white/90 hover:text-white hover:bg-white/15"
-                  }`}
+                  className={`group flex h-9 shrink-0 items-center gap-2 rounded-full px-3 text-xs font-bold transition-all duration-150 whitespace-nowrap ${pathname.startsWith("/exam-mode")
+                    ? "bg-amber-400 text-blue-950 font-black shadow-sm"
+                    : "text-white/90 hover:text-white hover:bg-white/15"
+                    }`}
                 >
                   <i className="fa-solid fa-bullhorn text-[12px]" aria-hidden="true"></i>
                   <span>Exam Typing</span>
@@ -415,13 +432,13 @@ export function PortalHeader({ onSearch }: { onSearch?: (query: string) => void 
                       setTypingMenuOpen((value) => !value);
                       setFontMenuOpen(false);
                       setTutorMenuOpen(false);
+                      setGameMenuOpen(false);
                     }}
                     aria-expanded={typingMenuOpen}
-                    className={`flex h-9 items-center gap-2 rounded-full px-3 text-xs font-bold transition-all duration-150 whitespace-nowrap ${
-                      pathname.startsWith("/typing-test")
-                        ? "bg-amber-400 text-blue-950 font-black shadow-sm"
-                        : "text-white/90 hover:text-white hover:bg-white/15"
-                    }`}
+                    className={`flex h-9 items-center gap-2 rounded-full px-3 text-xs font-bold transition-all duration-150 whitespace-nowrap ${pathname.startsWith("/typing-test")
+                      ? "bg-amber-400 text-blue-950 font-black shadow-sm"
+                      : "text-white/90 hover:text-white hover:bg-white/15"
+                      }`}
                   >
                     <i className="fa-solid fa-stopwatch text-[12px]" aria-hidden="true"></i>
                     <span>Typing Test</span>
@@ -459,10 +476,11 @@ export function PortalHeader({ onSearch }: { onSearch?: (query: string) => void 
                       setFontMenuOpen((value) => !value);
                       setTypingMenuOpen(false);
                       setTutorMenuOpen(false);
+                      setGameMenuOpen(false);
                     }}
                     aria-expanded={fontMenuOpen}
                     className={`flex h-9 items-center gap-2 rounded-full px-3 text-xs font-bold transition-all duration-150 whitespace-nowrap ${
-                      pathname.startsWith("/tools")
+                      pathname.startsWith("/hindi-") || (pathname.startsWith("/tools") && activeToolParam !== "translator")
                         ? "bg-amber-400 text-blue-950 font-black shadow-sm"
                         : "text-white/90 hover:text-white hover:bg-white/15"
                     }`}
@@ -472,7 +490,7 @@ export function PortalHeader({ onSearch }: { onSearch?: (query: string) => void 
                     <i className={`fa-solid fa-chevron-down text-[10px] transition-transform ${fontMenuOpen ? "rotate-180" : ""}`} aria-hidden="true"></i>
                   </button>
                   {fontMenuOpen && (
-                    <div className="absolute left-0 top-full z-30 mt-2 w-52 rounded-xl border border-slate-200 bg-white p-1.5 text-slate-800 shadow-xl">
+                    <div className="absolute left-0 top-full z-30 mt-2 w-60 rounded-xl border border-slate-200 bg-white p-1.5 text-slate-800 shadow-xl">
                       <Link href="/hindi-mangal-to-krutidev-font-converter" onClick={() => setFontMenuOpen(false)} className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-bold text-slate-800 hover:bg-blue-50 hover:text-blue-800">
                         <i className="fa-solid fa-right-left text-blue-600 w-4 text-center" aria-hidden="true"></i>
                         <span>Mangal to Kruti dev</span>
@@ -481,9 +499,25 @@ export function PortalHeader({ onSearch }: { onSearch?: (query: string) => void 
                         <i className="fa-solid fa-right-left text-emerald-600 w-4 text-center" aria-hidden="true"></i>
                         <span>Kruti dev to Mangal</span>
                       </Link>
+                      <Link href="/tools?tool=converter" onClick={() => { setFontMenuOpen(false); setActiveToolParam("converter"); }} className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-bold text-slate-800 hover:bg-blue-50 hover:text-blue-800">
+                        <i className="fa-solid fa-font text-indigo-600 w-4 text-center" aria-hidden="true"></i>
+                        <span>Chanakya / Shusha / All</span>
+                      </Link>
                     </div>
                   )}
                 </div>
+                <Link
+                  href="/tools?tool=translator"
+                  onClick={() => setActiveToolParam("translator")}
+                  className={`group flex h-9 shrink-0 items-center gap-2 rounded-full px-3 text-xs font-bold transition-all duration-150 whitespace-nowrap ${
+                    pathname.startsWith("/tools") && activeToolParam === "translator"
+                      ? "bg-amber-400 text-blue-950 font-black shadow-sm"
+                      : "text-white/90 hover:text-white hover:bg-white/15"
+                  }`}
+                >
+                  <i className="fa-solid fa-language text-[12px]" aria-hidden="true"></i>
+                  <span>Translator</span>
+                </Link>
                 <div ref={tutorMenuRef} className="relative shrink-0">
                   <button
                     type="button"
@@ -491,13 +525,13 @@ export function PortalHeader({ onSearch }: { onSearch?: (query: string) => void 
                       setTutorMenuOpen((value) => !value);
                       setTypingMenuOpen(false);
                       setFontMenuOpen(false);
+                      setGameMenuOpen(false);
                     }}
                     aria-expanded={tutorMenuOpen}
-                    className={`flex h-9 items-center gap-2 rounded-full px-3 text-xs font-bold transition-all duration-150 whitespace-nowrap ${
-                      pathname.startsWith("/typing-tutor") || pathname.startsWith("/Typing-Tutor")
-                        ? "bg-amber-400 text-blue-950 font-black shadow-sm"
-                        : "text-white/90 hover:text-white hover:bg-white/15"
-                    }`}
+                    className={`flex h-9 items-center gap-2 rounded-full px-3 text-xs font-bold transition-all duration-150 whitespace-nowrap ${pathname.startsWith("/typing-tutor") || pathname.startsWith("/Typing-Tutor")
+                      ? "bg-amber-400 text-blue-950 font-black shadow-sm"
+                      : "text-white/90 hover:text-white hover:bg-white/15"
+                      }`}
                   >
                     <i className="fa-solid fa-graduation-cap text-[12px]" aria-hidden="true"></i>
                     <span>Typing Tutor</span>
@@ -520,24 +554,49 @@ export function PortalHeader({ onSearch }: { onSearch?: (query: string) => void 
                     </div>
                   )}
                 </div>
-                <Link
-                  href="/word-blaster"
-                  className={`group flex h-9 shrink-0 items-center gap-2 rounded-full px-3 text-xs font-bold transition-all duration-150 whitespace-nowrap ${
-                    pathname.startsWith("/word-blaster")
-                      ? "bg-amber-400 text-blue-950 font-black shadow-sm"
-                      : "text-white/90 hover:text-white hover:bg-white/15"
-                  }`}
-                >
-                  <i className="fa-solid fa-gamepad text-[12px]" aria-hidden="true"></i>
-                  <span>Word Blaster</span>
-                </Link>
+                <div ref={gameMenuRef} className="relative shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setGameMenuOpen((value) => !value);
+                      setTypingMenuOpen(false);
+                      setFontMenuOpen(false);
+                      setTutorMenuOpen(false);
+                    }}
+                    aria-expanded={gameMenuOpen}
+                    className={`flex h-9 items-center gap-2 rounded-full px-3 text-xs font-bold transition-all duration-150 whitespace-nowrap ${
+                      pathname.startsWith("/word-blaster") || pathname.startsWith("/car-race") || pathname.startsWith("/tank-game")
+                        ? "bg-amber-400 text-blue-950 font-black shadow-sm"
+                        : "text-white/90 hover:text-white hover:bg-white/15"
+                    }`}
+                  >
+                    <i className="fa-solid fa-gamepad text-[12px]" aria-hidden="true"></i>
+                    <span>Game</span>
+                    <i className={`fa-solid fa-chevron-down text-[10px] transition-transform ${gameMenuOpen ? "rotate-180" : ""}`} aria-hidden="true"></i>
+                  </button>
+                  {gameMenuOpen && (
+                    <div className="absolute left-0 top-full z-30 mt-2 w-52 rounded-xl border border-slate-200 bg-white p-1.5 text-slate-800 shadow-xl">
+                      <Link href="/car-race" onClick={() => setGameMenuOpen(false)} className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-bold text-slate-800 hover:bg-blue-50 hover:text-blue-800">
+                        <i className="fa-solid fa-car-side text-blue-600 w-4 text-center" aria-hidden="true"></i>
+                        <span>Car Race</span>
+                      </Link>
+                      <Link href="/word-blaster" onClick={() => setGameMenuOpen(false)} className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-bold text-slate-800 hover:bg-blue-50 hover:text-blue-800">
+                        <i className="fa-solid fa-bolt text-amber-600 w-4 text-center" aria-hidden="true"></i>
+                        <span>Word Blaster</span>
+                      </Link>
+                      <Link href="/tank-game" onClick={() => setGameMenuOpen(false)} className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-bold text-slate-800 hover:bg-blue-50 hover:text-blue-800">
+                        <i className="fa-solid fa-shield-halved text-emerald-600 w-4 text-center" aria-hidden="true"></i>
+                        <span>Tank Defender</span>
+                      </Link>
+                    </div>
+                  )}
+                </div>
                 <Link
                   href="/blog"
-                  className={`group flex h-9 shrink-0 items-center gap-2 rounded-full px-3 text-xs font-bold transition-all duration-150 whitespace-nowrap ${
-                    pathname.startsWith("/blog")
-                      ? "bg-amber-400 text-blue-950 font-black shadow-sm"
-                      : "text-white/90 hover:text-white hover:bg-white/15"
-                  }`}
+                  className={`group flex h-9 shrink-0 items-center gap-2 rounded-full px-3 text-xs font-bold transition-all duration-150 whitespace-nowrap ${pathname.startsWith("/blog")
+                    ? "bg-amber-400 text-blue-950 font-black shadow-sm"
+                    : "text-white/90 hover:text-white hover:bg-white/15"
+                    }`}
                 >
                   <i className="fa-solid fa-newspaper text-[12px]" aria-hidden="true"></i>
                   <span>Blog</span>
@@ -545,20 +604,19 @@ export function PortalHeader({ onSearch }: { onSearch?: (query: string) => void 
               </div>
             ) : (
               <div className="flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden py-0.5">
-              {links.map((link) => (
-                <Link
-                  key={link.label}
-                  href={link.href}
-                  className={`group flex h-9 shrink-0 items-center gap-2 rounded-full px-3 text-xs font-bold transition-all duration-150 whitespace-nowrap ${
-                    link.active
+                {links.map((link) => (
+                  <Link
+                    key={link.label}
+                    href={link.href}
+                    className={`group flex h-9 shrink-0 items-center gap-2 rounded-full px-3 text-xs font-bold transition-all duration-150 whitespace-nowrap ${link.active
                       ? "bg-amber-400 text-blue-950 font-black shadow-sm"
                       : "text-white/90 hover:text-white hover:bg-white/15"
-                  }`}
-                >
-                  <i className={`fa-solid ${link.icon} text-[12px]`} aria-hidden="true"></i>
-                  <span>{link.label}</span>
-                </Link>
-              ))}
+                      }`}
+                  >
+                    <i className={`fa-solid ${link.icon} text-[12px]`} aria-hidden="true"></i>
+                    <span>{link.label}</span>
+                  </Link>
+                ))}
               </div>
             )}
             {!isTypingPage && (
@@ -769,7 +827,7 @@ export default function PortalLanding() {
               <div className="absolute h-[88%] w-[94%] rounded-[50%] bg-sky-100/80"></div>
               <div className="absolute bottom-4 left-4 flex h-24 w-14 items-end justify-center">
                 <div className="absolute bottom-0 h-8 w-10 rounded-b-2xl rounded-t-md bg-white shadow-md"></div>
-                <svg className="absolute bottom-6 h-24 w-16" viewBox="0 0 100 130" fill="none"><path d="M50 110C48 78 43 48 25 15M49 93C33 82 18 82 8 72M48 77C63 67 72 53 75 37M45 60C31 51 28 39 29 25M50 100C66 91 82 86 92 72" stroke="#16a34a" strokeWidth="5" strokeLinecap="round"/><path d="M24 13C12 15 8 7 7 1c12 0 20 4 22 16M9 72C2 61 7 52 11 48c8 9 10 16 5 25M76 37c-1-13 9-18 16-19 0 13-4 21-16 24M29 25C18 18 21 8 25 2c10 8 14 15 9 27M92 72c8-10 5-19 1-23-10 8-14 15-9 27" fill="#4ade80"/></svg>
+                <svg className="absolute bottom-6 h-24 w-16" viewBox="0 0 100 130" fill="none"><path d="M50 110C48 78 43 48 25 15M49 93C33 82 18 82 8 72M48 77C63 67 72 53 75 37M45 60C31 51 28 39 29 25M50 100C66 91 82 86 92 72" stroke="#16a34a" strokeWidth="5" strokeLinecap="round" /><path d="M24 13C12 15 8 7 7 1c12 0 20 4 22 16M9 72C2 61 7 52 11 48c8 9 10 16 5 25M76 37c-1-13 9-18 16-19 0 13-4 21-16 24M29 25C18 18 21 8 25 2c10 8 14 15 9 27M92 72c8-10 5-19 1-23-10 8-14 15-9 27" fill="#4ade80" /></svg>
               </div>
               <div className="relative z-10 w-[320px] -translate-x-4 rounded-t-2xl border-[8px] border-blue-950 bg-white p-3 shadow-2xl xl:w-[360px]">
                 <div className="flex h-[122px] flex-col items-center justify-center rounded bg-gradient-to-br from-white to-blue-50 text-center xl:h-[138px]">
