@@ -355,9 +355,12 @@ export function PortalHeader({ onSearch }: { onSearch?: (query: string) => void 
                   </div>
                   <div className="rounded-lg bg-white/5 p-1.5 space-y-1">
                     <div className="px-2 py-1 text-[10px] font-black uppercase tracking-wider text-blue-200">Font Converter</div>
-                    <Link href="/hindi-mangal-to-krutidev-font-converter" onClick={() => setMobileNavOpen(false)} className="block rounded-md px-2.5 py-1.5 text-xs font-semibold text-white/90 hover:bg-white/10">Mangal to Kruti dev</Link>
-                    <Link href="/hindi-krutidev-to-mangal-font-converter" onClick={() => setMobileNavOpen(false)} className="block rounded-md px-2.5 py-1.5 text-xs font-semibold text-white/90 hover:bg-white/10">Kruti dev to Mangal</Link>
-                    <Link href="/tools?tool=converter" onClick={() => setMobileNavOpen(false)} className="block rounded-md px-2.5 py-1.5 text-xs font-semibold text-white/90 hover:bg-white/10">All Converters (Chanakya / Shusha)</Link>
+                    <Link href="/hindi-krutidev-to-mangal-font-converter" onClick={() => setMobileNavOpen(false)} className="block rounded-md px-2.5 py-1.5 text-xs font-semibold text-white/90 hover:bg-white/10">KrutiDev → Mangal (Unicode)</Link>
+                    <Link href="/hindi-mangal-to-krutidev-font-converter" onClick={() => setMobileNavOpen(false)} className="block rounded-md px-2.5 py-1.5 text-xs font-semibold text-white/90 hover:bg-white/10">Mangal (Unicode) → KrutiDev</Link>
+                    <Link href="/tools?tool=converter&mode=chanakya-to-unicode" onClick={() => setMobileNavOpen(false)} className="block rounded-md px-2.5 py-1.5 text-xs font-semibold text-white/90 hover:bg-white/10">Chanakya → Unicode (Mangal)</Link>
+                    <Link href="/tools?tool=converter&mode=unicode-to-chanakya" onClick={() => setMobileNavOpen(false)} className="block rounded-md px-2.5 py-1.5 text-xs font-semibold text-white/90 hover:bg-white/10">Unicode (Mangal) → Chanakya</Link>
+                    <Link href="/tools?tool=converter&mode=shusha-to-unicode" onClick={() => setMobileNavOpen(false)} className="block rounded-md px-2.5 py-1.5 text-xs font-semibold text-white/90 hover:bg-white/10">Shusha → Unicode (Mangal)</Link>
+                    <Link href="/tools?tool=converter&mode=unicode-to-shusha" onClick={() => setMobileNavOpen(false)} className="block rounded-md px-2.5 py-1.5 text-xs font-semibold text-white/90 hover:bg-white/10">Unicode (Mangal) → Shusha</Link>
                   </div>
                   <Link href="/tools?tool=translator" onClick={() => setMobileNavOpen(false)} className={`flex items-center gap-2.5 rounded-lg px-3 py-2 text-xs font-bold ${pathname.startsWith("/tools") ? "bg-amber-400 text-blue-950 font-black" : "text-white/90 hover:bg-white/10"}`}>
                     <i className="fa-solid fa-language w-4 text-center" aria-hidden="true"></i>
@@ -485,23 +488,34 @@ export function PortalHeader({ onSearch }: { onSearch?: (query: string) => void 
                         : "text-white/90 hover:text-white hover:bg-white/15"
                     }`}
                   >
-                    <i className="fa-solid fa-font text-[12px]" aria-hidden="true"></i>
                     <span>Font Converter</span>
                     <i className={`fa-solid fa-chevron-down text-[10px] transition-transform ${fontMenuOpen ? "rotate-180" : ""}`} aria-hidden="true"></i>
                   </button>
                   {fontMenuOpen && (
-                    <div className="absolute left-0 top-full z-30 mt-2 w-60 rounded-xl border border-slate-200 bg-white p-1.5 text-slate-800 shadow-xl">
-                      <Link href="/hindi-mangal-to-krutidev-font-converter" onClick={() => setFontMenuOpen(false)} className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-bold text-slate-800 hover:bg-blue-50 hover:text-blue-800">
-                        <i className="fa-solid fa-right-left text-blue-600 w-4 text-center" aria-hidden="true"></i>
-                        <span>Mangal to Kruti dev</span>
-                      </Link>
-                      <Link href="/hindi-krutidev-to-mangal-font-converter" onClick={() => setFontMenuOpen(false)} className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-bold text-slate-800 hover:bg-blue-50 hover:text-blue-800">
+                    <div className="absolute left-0 top-full z-30 mt-2 w-64 rounded-xl border border-slate-200 bg-white p-1.5 text-slate-800 shadow-xl">
+                      <Link href="/hindi-krutidev-to-mangal-font-converter" onClick={() => { setFontMenuOpen(false); setActiveToolParam("converter"); }} className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-bold text-slate-800 hover:bg-blue-50 hover:text-blue-800">
                         <i className="fa-solid fa-right-left text-emerald-600 w-4 text-center" aria-hidden="true"></i>
-                        <span>Kruti dev to Mangal</span>
+                        <span>KrutiDev → Mangal (Unicode)</span>
                       </Link>
-                      <Link href="/tools?tool=converter" onClick={() => { setFontMenuOpen(false); setActiveToolParam("converter"); }} className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-bold text-slate-800 hover:bg-blue-50 hover:text-blue-800">
-                        <i className="fa-solid fa-font text-indigo-600 w-4 text-center" aria-hidden="true"></i>
-                        <span>Chanakya / Shusha / All</span>
+                      <Link href="/hindi-mangal-to-krutidev-font-converter" onClick={() => { setFontMenuOpen(false); setActiveToolParam("converter"); }} className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-bold text-slate-800 hover:bg-blue-50 hover:text-blue-800">
+                        <i className="fa-solid fa-right-left text-blue-600 w-4 text-center" aria-hidden="true"></i>
+                        <span>Mangal (Unicode) → KrutiDev</span>
+                      </Link>
+                      <Link href="/tools?tool=converter&mode=chanakya-to-unicode" onClick={() => { setFontMenuOpen(false); setActiveToolParam("converter"); }} className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-bold text-slate-800 hover:bg-blue-50 hover:text-blue-800">
+                        <i className="fa-solid fa-right-left text-amber-600 w-4 text-center" aria-hidden="true"></i>
+                        <span>Chanakya → Unicode (Mangal)</span>
+                      </Link>
+                      <Link href="/tools?tool=converter&mode=unicode-to-chanakya" onClick={() => { setFontMenuOpen(false); setActiveToolParam("converter"); }} className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-bold text-slate-800 hover:bg-blue-50 hover:text-blue-800">
+                        <i className="fa-solid fa-right-left text-orange-600 w-4 text-center" aria-hidden="true"></i>
+                        <span>Unicode (Mangal) → Chanakya</span>
+                      </Link>
+                      <Link href="/tools?tool=converter&mode=shusha-to-unicode" onClick={() => { setFontMenuOpen(false); setActiveToolParam("converter"); }} className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-bold text-slate-800 hover:bg-blue-50 hover:text-blue-800">
+                        <i className="fa-solid fa-right-left text-purple-600 w-4 text-center" aria-hidden="true"></i>
+                        <span>Shusha → Unicode (Mangal)</span>
+                      </Link>
+                      <Link href="/tools?tool=converter&mode=unicode-to-shusha" onClick={() => { setFontMenuOpen(false); setActiveToolParam("converter"); }} className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-bold text-slate-800 hover:bg-blue-50 hover:text-blue-800">
+                        <i className="fa-solid fa-right-left text-indigo-600 w-4 text-center" aria-hidden="true"></i>
+                        <span>Unicode (Mangal) → Shusha</span>
                       </Link>
                     </div>
                   )}

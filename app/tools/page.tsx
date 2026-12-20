@@ -59,6 +59,7 @@ function ToolsContent() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const toolParam = searchParams.get("tool") as ToolType | null;
+  const modeParam = searchParams.get("mode") as FontConversionMode | null;
   const { triggerToast } = useAppShell();
 
   const [selectedTool, setSelectedTool] = useState<ToolType>("converter");
@@ -86,10 +87,16 @@ function ToolsContent() {
     } else if (pathname.includes("krutidev-to-mangal")) {
       setSelectedTool("converter");
       setFontMode("krutidev-to-unicode");
-    } else if (toolParam && ["converter", "keyboard", "translator"].includes(toolParam)) {
-      setSelectedTool(toolParam);
+    } else {
+      if (toolParam && ["converter", "keyboard", "translator"].includes(toolParam)) {
+        setSelectedTool(toolParam);
+      }
+      if (modeParam && FONT_MODE_OPTIONS.some((m) => m.id === modeParam)) {
+        setSelectedTool("converter");
+        setFontMode(modeParam);
+      }
     }
-  }, [toolParam, pathname]);
+  }, [toolParam, modeParam, pathname]);
 
   useEffect(() => {
     if (autoConvert) {
@@ -224,31 +231,26 @@ function ToolsContent() {
   return (
     <section className="space-y-6">
       <div className="bg-white p-4 sm:p-6 rounded-2xl shadow-sm border border-slate-200 space-y-6">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-4">
-          <div className="flex flex-wrap gap-2">
-            <button
-              onClick={() => setSelectedTool("converter")}
-              className={`px-4 py-2 rounded-xl text-sm font-bold transition ${selectedTool === "converter" ? "bg-blue-700 text-white shadow" : "bg-slate-100 text-slate-700 hover:bg-slate-200"
-                }`}
-            >
-              <i className="fa-solid fa-font mr-1.5"></i> Hindi Font Converter
-            </button>
-            <button
-              onClick={() => setSelectedTool("keyboard")}
-              className={`px-4 py-2 rounded-xl text-sm font-bold transition ${selectedTool === "keyboard" ? "bg-blue-700 text-white shadow" : "bg-slate-100 text-slate-700 hover:bg-slate-200"
-                }`}
-            >
-              <i className="fa-solid fa-keyboard mr-1.5"></i> Virtual Keyboard
-            </button>
-            <button
-              onClick={() => setSelectedTool("translator")}
-              className={`px-4 py-2 rounded-xl text-sm font-bold transition ${selectedTool === "translator" ? "bg-blue-700 text-white shadow" : "bg-slate-100 text-slate-700 hover:bg-slate-200"
-                }`}
-            >
-              <i className="fa-solid fa-language mr-1.5"></i> Language Translator
-            </button>
+        {selectedTool !== "converter" && (
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-4">
+            <div className="flex flex-wrap gap-2">
+              <button
+                onClick={() => setSelectedTool("translator")}
+                className={`px-4 py-2 rounded-xl text-sm font-bold transition ${selectedTool === "translator" ? "bg-blue-700 text-white shadow" : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+                  }`}
+              >
+                <i className="fa-solid fa-language mr-1.5"></i> Language Translator
+              </button>
+              <button
+                onClick={() => setSelectedTool("keyboard")}
+                className={`px-4 py-2 rounded-xl text-sm font-bold transition ${selectedTool === "keyboard" ? "bg-blue-700 text-white shadow" : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+                  }`}
+              >
+                <i className="fa-solid fa-keyboard mr-1.5"></i> Virtual Keyboard
+              </button>
+            </div>
           </div>
-        </div>
+        )}
 
         {selectedTool === "converter" && (
           <div className="space-y-5">

@@ -85,7 +85,15 @@ const KEY_ROWS: KeyDef[][] = [
     { id: "/", label: "/", shiftLabel: "?", hindi: "य", finger: "R-pinky", widthClass: "w-8 sm:w-10" },
     { id: "RShift", label: "Shift", finger: "R-pinky", widthClass: "w-16 sm:w-[5.5rem]" },
   ],
-  [{ id: " ", label: "SPACEBAR", finger: "R-thumb", widthClass: "w-56 sm:w-80" }],
+  [
+    { id: "LCtrl", label: "ctrl", finger: "L-pinky", widthClass: "w-11 sm:w-14" },
+    { id: "LAlt", label: "alt", finger: "L-thumb", widthClass: "w-10 sm:w-12" },
+    { id: "LCmd", label: "cmd", finger: "L-thumb", widthClass: "w-12 sm:w-14" },
+    { id: " ", label: "SPACEBAR", finger: "R-thumb", widthClass: "w-48 sm:w-64" },
+    { id: "RCmd", label: "cmd", finger: "R-thumb", widthClass: "w-12 sm:w-14" },
+    { id: "RAlt", label: "alt", finger: "R-thumb", widthClass: "w-10 sm:w-12" },
+    { id: "RCtrl", label: "ctrl", finger: "R-pinky", widthClass: "w-11 sm:w-14" },
+  ],
 ];
 
 const FINGER_NAMES: Record<FingerId, string> = {
@@ -392,7 +400,7 @@ export default function AnimatedKeyboardHands({
         </div>
 
         {/* Dark Keyboard + Translucent Overlaid Hands */}
-        <div className="overflow-x-auto pb-24 sm:pb-32">
+        <div className="overflow-x-auto overflow-y-hidden pb-36 sm:pb-40">
           <div className="relative mx-auto w-fit min-w-[600px] sm:min-w-[680px] rounded-2xl border border-slate-300 bg-[#f1f3f5] p-2.5 sm:p-3.5 shadow-inner">
             <div className="flex flex-col items-center gap-1.5">
               {KEY_ROWS.map((row, rowIdx) => (
@@ -442,13 +450,13 @@ export default function AnimatedKeyboardHands({
               src={leftSrc}
               alt=""
               aria-hidden="true"
-              className="pointer-events-none select-none absolute -left-[3%] -bottom-[135px] sm:-bottom-[155px] w-[54%] max-w-[375px] opacity-90 z-20 transition-all duration-150"
+              className="pointer-events-none select-none absolute -left-[2.5%] -bottom-[142px] sm:-bottom-[158px] w-[48%] max-w-[330px] opacity-90 z-20 transition-all duration-150"
             />
             <img
               src={rightSrc}
               alt=""
               aria-hidden="true"
-              className="pointer-events-none select-none absolute right-[4%] -bottom-[135px] sm:-bottom-[155px] w-[54%] max-w-[375px] opacity-90 z-20 transition-all duration-150"
+              className="pointer-events-none select-none absolute right-[6%] -bottom-[142px] sm:-bottom-[158px] w-[48%] max-w-[330px] opacity-90 z-20 transition-all duration-150"
             />
           </div>
         </div>

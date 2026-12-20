@@ -44,6 +44,7 @@ function TypingTutorContent() {
   const [tutorInput, setTutorInput] = useState<string>("");
   const [startTime, setStartTime] = useState<number | null>(null);
   const [wrongKey, setWrongKey] = useState<string | null>(null);
+  const [wrongAttempt, setWrongAttempt] = useState<boolean>(false);
   const [errorCount, setErrorCount] = useState<number>(0);
   const [soundEnabled, setSoundEnabled] = useState<boolean>(true);
   const [isFocused, setIsFocused] = useState<boolean>(false);
@@ -166,6 +167,13 @@ function TypingTutorContent() {
         setErrorCount((prev) => prev + 1);
         setWrongKey(typedChar);
         setTimeout(() => setWrongKey(null), 260);
+        if (!isAdvanceMode) {
+          setWrongAttempt(true);
+          setTimeout(() => setWrongAttempt(false), 320);
+          return;
+        }
+      } else {
+        setWrongAttempt(false);
       }
     }
 
@@ -444,7 +452,9 @@ function TypingTutorContent() {
                           ? "text-emerald-700 bg-emerald-50 rounded-sm"
                           : "text-red-700 bg-red-100 font-bold rounded-sm underline decoration-red-500";
                     } else if (isCurrent) {
-                      cls = "bg-blue-600 text-white font-bold rounded px-0.5 shadow-sm ring-2 ring-cyan-300";
+                      cls = wrongAttempt
+                        ? "bg-red-600 text-white font-bold rounded px-0.5 shadow-sm ring-2 ring-red-300 animate-pulse"
+                        : "bg-blue-600 text-white font-bold rounded px-0.5 shadow-sm ring-2 ring-cyan-300";
                     }
                     return (
                       <span key={idx} ref={isCurrent ? activeCharRef : null} className={cls}>
