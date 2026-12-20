@@ -155,10 +155,60 @@ const HINDI_CHAR_TO_KEY: Record<string, { keyId: string; shift?: boolean }> = {
   "।": { keyId: "." },
 };
 
-function resolveTargetKey(targetChar: string): { keyId: string; shiftSide: "LShift" | "RShift" | null; finger: FingerId } {
+const KRUTIDEV_CHAR_TO_KEY: Record<string, { keyId: string; shift?: boolean }> = {
+  "ं": { keyId: "x" }, "ँ": { keyId: "x", shift: true },
+  "।": { keyId: "a", shift: true },
+  "े": { keyId: "s" }, "ै": { keyId: "s", shift: true },
+  "क": { keyId: "d" }, "क्": { keyId: "d", shift: true },
+  "ि": { keyId: "f" }, "इ": { keyId: "f", shift: true },
+  "ह": { keyId: "g" }, "ळ": { keyId: "g", shift: true },
+  "ी": { keyId: "h" }, "भ्": { keyId: "h", shift: true },
+  "र": { keyId: "j" }, "श्र": { keyId: "j", shift: true },
+  "ा": { keyId: "k" }, "ज्ञ": { keyId: "k", shift: true },
+  "स": { keyId: "l" }, "स्": { keyId: "l", shift: true },
+  "य": { keyId: ";" }, "रू": { keyId: ";", shift: true },
+  "ष्": { keyId: "'" }, "श्": { keyId: "'", shift: true },
+  "ु": { keyId: "q" }, "फ": { keyId: "q", shift: true },
+  "ू": { keyId: "w" }, "ॅ": { keyId: "w", shift: true },
+  "म": { keyId: "e" }, "म्": { keyId: "e", shift: true },
+  "त": { keyId: "r" }, "त्": { keyId: "r", shift: true },
+  "ज": { keyId: "t" }, "ज्": { keyId: "t", shift: true },
+  "ल": { keyId: "y" }, "ल्": { keyId: "y", shift: true },
+  "न": { keyId: "u" }, "न्": { keyId: "u", shift: true },
+  "प": { keyId: "i" }, "प्": { keyId: "i", shift: true },
+  "व": { keyId: "o" }, "व्": { keyId: "o", shift: true },
+  "च": { keyId: "p" }, "च्": { keyId: "p", shift: true },
+  "क्ष्": { keyId: "[" }, "़": { keyId: "]" },
+  "द्व": { keyId: "]", shift: true },
+  "ग": { keyId: "x" }, "ग्": { keyId: "x", shift: true },
+  "ब": { keyId: "c" }, "ब्": { keyId: "c", shift: true },
+  "अ": { keyId: "v" }, "ट": { keyId: "v", shift: true },
+  "ठ": { keyId: "b", shift: true },
+  "द": { keyId: "n" }, "छ": { keyId: "n", shift: true },
+  "ड": { keyId: "m" }, "उ": { keyId: "m", shift: true },
+  "ष": { keyId: ",", shift: true }, "झ": { keyId: ".", shift: true },
+  "ध्": { keyId: "/" }, "घ्": { keyId: "/", shift: true },
+  "१": { keyId: "1" }, "२": { keyId: "2" }, "३": { keyId: "3" },
+  "४": { keyId: "4" }, "५": { keyId: "5" }, "६": { keyId: "6" },
+  "७": { keyId: "7" }, "८": { keyId: "8" }, "९": { keyId: "9" },
+  "०": { keyId: "0" }, "ृ": { keyId: "=" }, "ऋ": { keyId: "=", shift: true },
+};
+
+function resolveTargetKey(
+  targetChar: string,
+  mode: "english" | "mangal" | "krutidev" = "english"
+): { keyId: string; shiftSide: "LShift" | "RShift" | null; finger: FingerId } {
   if (!targetChar) return { keyId: " ", shiftSide: null, finger: "R-thumb" };
-  if (targetChar === "\n") return { keyId: "Enter", shiftSide: null, finger: "R-pinky" };
+  if (targetChar === "\n" || targetChar === "⏎") return { keyId: "Enter", shiftSide: null, finger: "R-pinky" };
   if (targetChar === " ") return { keyId: " ", shiftSide: null, finger: "R-thumb" };
+
+  if (mode === "krutidev" && KRUTIDEV_CHAR_TO_KEY[targetChar]) {
+    const mapped = KRUTIDEV_CHAR_TO_KEY[targetChar];
+    const def = KEY_ROWS.flat().find((k) => k.id === mapped.keyId);
+    const finger = def?.finger || "R-index";
+    const shiftSide = mapped.shift ? (finger.startsWith("L-") ? "RShift" : "LShift") : null;
+    return { keyId: mapped.keyId, shiftSide, finger };
+  }
 
   if (HINDI_CHAR_TO_KEY[targetChar]) {
     const mapped = HINDI_CHAR_TO_KEY[targetChar];
@@ -323,7 +373,7 @@ const RIGHT_KEY_HAND_MAP: Record<string, string> = {
   l: "/hands/right-home-row-4.png",
   ";": "/hands/right-home-row-5.png",
   "'": "/hands/right-home-row-6.png",
-  Enter: "/hands/right-home-row-7.png",
+  Enter: "/hands/right-home-row-8.png",
   // Bottom row
   n: "/hands/right-bottom-row-1.png",
   m: "/hands/right-bottom-row-2.png",
@@ -360,7 +410,7 @@ export default function AnimatedKeyboardHands({
   wrongKey = null,
 }: AnimatedKeyboardHandsProps) {
   const effectiveMode = keyboardMode ?? (showHindiLegends ? "mangal" : "english");
-  const { keyId, shiftSide, finger } = useMemo(() => resolveTargetKey(targetChar), [targetChar]);
+  const { keyId, shiftSide, finger } = useMemo(() => resolveTargetKey(targetChar, effectiveMode), [targetChar, effectiveMode]);
   const displayChar = targetChar === " " ? "SPACE" : targetChar === "\n" ? "ENTER" : targetChar || "—";
   const normalizedWrong = wrongKey ? wrongKey.toLowerCase() : null;
   const modeLabel =
