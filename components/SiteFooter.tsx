@@ -2,6 +2,7 @@
 
 import React from "react";
 import Link from "next/link";
+import BrandLogo from "./BrandLogo";
 
 interface SiteFooterProps {
   onOpenFeedback: () => void;
@@ -14,21 +15,7 @@ export default function SiteFooter({ onOpenFeedback }: SiteFooterProps) {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 pb-8 border-b border-slate-800">
           <div className="space-y-3">
             <div className="flex items-center space-x-3">
-              <svg
-                width="32"
-                height="32"
-                style={{ width: "32px", height: "32px", minWidth: "32px", maxWidth: "32px", flexShrink: 0 }}
-                className="w-8 h-8 shrink-0"
-                viewBox="0 0 100 100"
-                fill="none"
-                xmlns="http://www.w3.org/2000/svg"
-              >
-                <rect width="100" height="100" rx="20" fill="#f59e0b" />
-                <rect x="12" y="24" width="76" height="52" rx="10" fill="#1e3a8a" />
-                <text x="50" y="58" fontSize="28" fontWeight="900" fill="#ffffff" textAnchor="middle">
-                  SS
-                </text>
-              </svg>
+              <BrandLogo variant="ss" size={34} />
               <span className="text-xl font-black text-white">
                 Sarkari <span className="text-amber-400">Selection</span>
               </span>

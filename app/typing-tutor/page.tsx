@@ -1,11 +1,11 @@
 "use client";
 
 import React, { Suspense, useEffect, useMemo, useRef, useState } from "react";
-import { useSearchParams } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import AnimatedKeyboardHands from "@/components/typing/AnimatedKeyboardHands";
 import EnglishTypingTutorialCard from "@/components/typing/EnglishTypingTutorialCard";
 import EnglishTutorArticle from "@/components/typing/EnglishTutorArticle";
-import { ADVANCE_CHAPTERS, BEGINNER_CHAPTERS, TutorChapter } from "@/lib/englishTutorChapters";
+import { ADVANCE_CHAPTERS, BEGINNER_CHAPTERS, KRUTIDEV_CHAPTERS, MANGAL_CHAPTERS, TutorChapter } from "@/lib/englishTutorChapters";
 import { TutorType, formatTime, tutorLessons } from "@/lib/typingData";
 
 function playKeyTone(isError: boolean) {
@@ -31,6 +31,7 @@ function playKeyTone(isError: boolean) {
 }
 
 function TypingTutorContent() {
+  const pathname = usePathname();
   const searchParams = useSearchParams();
   const typeParam = searchParams.get("type") as TutorType | null;
 
@@ -46,6 +47,7 @@ function TypingTutorContent() {
   const [errorCount, setErrorCount] = useState<number>(0);
   const [soundEnabled, setSoundEnabled] = useState<boolean>(true);
   const [isFocused, setIsFocused] = useState<boolean>(false);
+  const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
   const [completedIds, setCompletedIds] = useState<Record<string, boolean>>({});
 
   // Advance mode state
@@ -55,28 +57,59 @@ function TypingTutorContent() {
   const [advanceStarted, setAdvanceStarted] = useState<boolean>(false);
   const [advanceFinished, setAdvanceFinished] = useState<boolean>(false);
 
+  const isAdvanceMode = tutorType === "english" && englishLevel === "advance";
+
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const activeCharRef = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
-    if (typeParam && ["english", "krutidev", "mangal"].includes(typeParam)) {
-      setTutorType(typeParam);
-      if (typeParam !== "english") {
-        setCurrentLessonTitle(tutorLessons[typeParam][0]);
-        setHindiPrompt(
-          typeParam === "mangal"
-            ? "ो े ् ि ु प र क त च ट ा स द फ ग ह ज क ल"
-            : "asdf jkl; asdf jkl; fdsa ;lkj asdf jkl;"
-        );
+    const resolvedType: TutorType | null =
+      typeParam && ["english", "krutidev", "mangal"].includes(typeParam)
+        ? typeParam
+        : pathname.includes("HindiMangal")
+        ? "mangal"
+        : pathname.includes("HindiKrutiDev")
+        ? "krutidev"
+        : pathname.includes("English-Typing")
+        ? "english"
+        : null;
+
+    if (resolvedType) {
+      setTutorType(resolvedType);
+      setTutorInput("");
+      setStartTime(null);
+      setErrorCount(0);
+      setWrongKey(null);
+      if (resolvedType === "krutidev") {
+        setActiveChapter(KRUTIDEV_CHAPTERS[0]);
+      } else if (resolvedType === "mangal") {
+        setActiveChapter(MANGAL_CHAPTERS[0]);
+      } else {
+        setActiveChapter(englishLevel === "beginner" ? BEGINNER_CHAPTERS[0] : ADVANCE_CHAPTERS[0]);
       }
     }
-  }, [typeParam]);
+  }, [typeParam, pathname]);
 
-  const activeText = tutorType === "english" ? activeChapter.text : hindiPrompt;
+  const activeText = activeChapter.text;
 
   useEffect(() => {
     activeCharRef.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
   }, [tutorInput.length]);
+
+  useEffect(() => {
+    if (!isAdvanceMode) {
+      inputRef.current?.focus();
+    }
+  }, [isAdvanceMode, activeChapter.id]);
+
+  useEffect(() => {
+    if (!isFullscreen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setIsFullscreen(false);
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [isFullscreen]);
 
   useEffect(() => {
     if (tutorType !== "english" || englishLevel !== "advance" || !advanceStarted || advanceFinished) {
@@ -168,65 +201,29 @@ function TypingTutorContent() {
     return { wpm, accuracy, progress, correct };
   }, [tutorInput, activeText, startTime, tutorType, englishLevel, selectedMinutes, timeLeft]);
 
-  const chaptersList = englishLevel === "beginner" ? BEGINNER_CHAPTERS : ADVANCE_CHAPTERS;
+  const chaptersList =
+    tutorType === "krutidev"
+      ? KRUTIDEV_CHAPTERS
+      : tutorType === "mangal"
+      ? MANGAL_CHAPTERS
+      : englishLevel === "beginner"
+      ? BEGINNER_CHAPTERS
+      : ADVANCE_CHAPTERS;
   const targetChar = activeText[tutorInput.length] || " ";
 
   return (
     <section className="space-y-6">
-      <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-md">
-        {/* Top Royal Blue Interactive Header */}
-        <div className="bg-gradient-to-r from-[#0f172a] via-[#1e3a8a] to-[#1d4ed8] px-4 py-4 sm:px-6 sm:py-5 text-white">
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            <div className="space-y-1">
-              <div className="flex items-center gap-2">
-                <span className="inline-flex items-center gap-1 rounded-full bg-amber-400/20 px-2.5 py-0.5 text-[11px] font-extrabold text-amber-300 ring-1 ring-amber-400/40">
-                  <i className="fa-solid fa-hand"></i> Virtual Hand Guide
-                </span>
-                <span className="inline-flex items-center gap-1 rounded-full bg-cyan-400/20 px-2.5 py-0.5 text-[11px] font-extrabold text-cyan-200 ring-1 ring-cyan-400/40">
-                  100% Free
-                </span>
-              </div>
-              <h1 className="text-xl sm:text-2xl font-black tracking-tight">
-                {tutorType === "english"
-                  ? "English Typing Tutor"
-                  : tutorType === "krutidev"
-                  ? "KrutiDev Hindi Typing Tutor"
-                  : "Mangal Inscript Typing Tutor"}
-              </h1>
-              <p className="text-xs sm:text-sm text-blue-100/90">
-                Keep your eyes on the screen and follow the glowing cyan finger guide.
-              </p>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-2">
-              {(["english", "krutidev", "mangal"] as const).map((type) => (
-                <button
-                  key={type}
-                  type="button"
-                  onClick={() => {
-                    setTutorType(type);
-                    if (type !== "english") {
-                      setCurrentLessonTitle(tutorLessons[type][0]);
-                    }
-                    resetPractice();
-                  }}
-                  className={`px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all ${
-                    tutorType === type
-                      ? "bg-amber-400 text-slate-950 shadow-md"
-                      : "bg-white/10 text-white hover:bg-white/20"
-                  }`}
-                >
-                  {type === "english" ? "English Tutor" : type === "krutidev" ? "KrutiDev Hindi" : "Mangal Inscript"}
-                </button>
-              ))}
-            </div>
-          </div>
-        </div>
-
-        <div className="p-4 sm:p-6 space-y-5 bg-slate-50/60">
-          {/* Beginner / Advance Switcher + Sound Toggle */}
-          {tutorType === "english" && (
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white p-2.5 shadow-xs">
+      <div
+        className={
+          isFullscreen
+            ? "fixed inset-0 z-50 overflow-y-auto bg-slate-50 p-3 sm:p-5"
+            : "overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-md"
+        }
+      >
+        <div className={isFullscreen ? "mx-auto max-w-7xl space-y-4" : "p-3 sm:p-5 space-y-4 bg-slate-50/60"}>
+          {/* Mode Switcher + Sound & Fullscreen Toolbar */}
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white p-2.5 shadow-xs">
+            {tutorType === "english" ? (
               <div className="flex items-center gap-2">
                 <button
                   type="button"
@@ -259,26 +256,46 @@ function TypingTutorContent() {
                   <i className="fa-solid fa-bolt mr-1.5"></i>Advance Chapters
                 </button>
               </div>
-
-              <div className="flex items-center gap-3">
-                <span className="hidden md:inline text-xs font-bold text-slate-600">
-                  {activeChapter.subtitle}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setSoundEnabled((s) => !s)}
-                  className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold border transition ${
-                    soundEnabled
-                      ? "bg-cyan-50 text-cyan-800 border-cyan-200"
-                      : "bg-slate-100 text-slate-500 border-slate-200"
-                  }`}
-                >
-                  <i className={`fa-solid ${soundEnabled ? "fa-volume-high" : "fa-volume-xmark"}`}></i>
-                  <span>{soundEnabled ? "Sound On" : "Sound Off"}</span>
-                </button>
+            ) : (
+              <div className="px-2 text-xs sm:text-sm font-extrabold text-slate-800">
+                {tutorType === "krutidev" ? "Hindi (KrutiDev Font) Typing" : "Hindi (Mangal Font) Typing"}
               </div>
+            )}
+
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="hidden md:inline text-xs font-bold text-slate-600 mr-1">
+                {activeChapter.subtitle}
+              </span>
+              <button
+                type="button"
+                onClick={() => setSoundEnabled((s) => !s)}
+                className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold border transition ${
+                  soundEnabled
+                    ? "bg-cyan-50 text-cyan-800 border-cyan-200"
+                    : "bg-slate-100 text-slate-500 border-slate-200"
+                }`}
+              >
+                <i className={`fa-solid ${soundEnabled ? "fa-volume-high" : "fa-volume-xmark"}`}></i>
+                <span>{soundEnabled ? "Sound On" : "Sound Off"}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setIsFullscreen((prev) => !prev);
+                  setTimeout(() => inputRef.current?.focus(), 40);
+                }}
+                className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold border transition ${
+                  isFullscreen
+                    ? "bg-red-50 text-red-700 border-red-200 hover:bg-red-100"
+                    : "bg-slate-900 text-white border-slate-900 hover:bg-blue-700 hover:border-blue-700"
+                }`}
+                title={isFullscreen ? "Exit Full Screen (Esc)" : "Full Screen Typing Mode"}
+              >
+                <i className={`fa-solid ${isFullscreen ? "fa-compress" : "fa-expand"}`}></i>
+                <span>{isFullscreen ? "Exit Full Screen" : "Full Screen"}</span>
+              </button>
             </div>
-          )}
+          </div>
 
           {/* Main Workspace: Left Chapter Sidebar + Right Typing Stage */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
@@ -287,99 +304,90 @@ function TypingTutorContent() {
               <p className="px-2 py-1 text-[11px] font-black uppercase tracking-wider text-slate-400">
                 Select Chapter
               </p>
-              {tutorType === "english"
-                ? chaptersList.map((chapter, idx) => {
-                    const isActive = activeChapter.id === chapter.id;
-                    const isDone = Boolean(completedIds[chapter.id]);
-                    return (
-                      <button
-                        key={chapter.id}
-                        type="button"
-                        onClick={() => handleSelectChapter(chapter)}
-                        className={`w-full flex items-center justify-between gap-2 text-left px-3 py-2.5 rounded-xl text-xs sm:text-[13px] font-bold transition-all ${
+              {chaptersList.map((chapter, idx) => {
+                const isActive = activeChapter.id === chapter.id;
+                const isDone = Boolean(completedIds[chapter.id]);
+                return (
+                  <button
+                    key={chapter.id}
+                    type="button"
+                    onClick={() => handleSelectChapter(chapter)}
+                    className={`group w-full flex items-center justify-between gap-2 text-left px-3 py-2.5 rounded-xl text-xs sm:text-[13px] font-bold transition-all duration-200 ease-out active:scale-[0.98] ${
+                      isActive
+                        ? "bg-gradient-to-r from-blue-700 via-blue-600 to-indigo-600 text-white shadow-md ring-2 ring-blue-300/80 translate-x-1"
+                        : "bg-slate-50 text-slate-700 border border-slate-200/80 hover:bg-blue-50 hover:text-blue-800 hover:border-blue-300 hover:translate-x-1"
+                    }`}
+                  >
+                    <span className="flex items-center gap-2 min-w-0">
+                      <span
+                        className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-md text-[10px] font-black transition-colors duration-200 ${
                           isActive
-                            ? "bg-gradient-to-r from-blue-700 to-indigo-700 text-white shadow-md ring-2 ring-blue-300"
-                            : "bg-slate-900 text-slate-100 hover:bg-slate-800"
+                            ? "bg-amber-400 text-slate-950 shadow-xs"
+                            : "bg-white text-slate-500 border border-slate-200 group-hover:bg-blue-600 group-hover:text-white group-hover:border-blue-600"
                         }`}
                       >
-                        <span className="flex items-center gap-2 min-w-0">
-                          <span
-                            className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-md text-[10px] font-black ${
-                              isActive ? "bg-amber-400 text-slate-950" : "bg-white/10 text-slate-300"
-                            }`}
-                          >
-                            {String(idx + 1).padStart(2, "0")}
-                          </span>
-                          <span className="truncate">{chapter.title}</span>
-                        </span>
-                        {isDone && (
-                          <i className="fa-solid fa-circle-check text-emerald-400 text-xs shrink-0"></i>
-                        )}
-                      </button>
-                    );
-                  })
-                : tutorLessons[tutorType].map((lesson, idx) => {
-                    const isActive = currentLessonTitle === lesson;
-                    return (
-                      <button
-                        key={idx}
-                        type="button"
-                        onClick={() => {
-                          setCurrentLessonTitle(lesson);
-                          setHindiPrompt(
-                            lesson.includes("Home")
-                              ? "asdf jkl; asdf jkl; asdf jkl;"
-                              : lesson.includes("Top")
-                              ? "qwer uiop qwer uiop qwer uiop"
-                              : "asdf jkl; qwer uiop zxcv bnm,"
-                          );
-                          resetPractice();
-                        }}
-                        className={`w-full text-left px-3 py-2.5 rounded-xl text-xs sm:text-[13px] font-bold transition-all ${
+                        {String(idx + 1).padStart(2, "0")}
+                      </span>
+                      <span className="truncate">{chapter.title}</span>
+                    </span>
+                    {isDone ? (
+                      <i className="fa-solid fa-circle-check text-emerald-400 text-xs shrink-0"></i>
+                    ) : (
+                      <i
+                        className={`fa-solid fa-chevron-right text-[10px] shrink-0 transition-transform duration-200 ${
                           isActive
-                            ? "bg-gradient-to-r from-blue-700 to-indigo-700 text-white shadow-md"
-                            : "bg-slate-900 text-slate-100 hover:bg-slate-800"
+                            ? "text-amber-300 translate-x-0.5"
+                            : "text-slate-300 group-hover:text-blue-500 group-hover:translate-x-0.5"
                         }`}
-                      >
-                        {lesson}
-                      </button>
-                    );
-                  })}
+                      ></i>
+                    )}
+                  </button>
+                );
+              })}
             </aside>
 
             {/* Right Typing Stage */}
             <div className="lg:col-span-9 space-y-4">
-              {/* Advance Mode Controls */}
-              {tutorType === "english" && englishLevel === "advance" && (
-                <div className="flex flex-wrap items-center gap-3 rounded-xl border border-blue-200 bg-blue-50/80 p-3">
+              {/* Advance Mode Controls (Select Time, Name, START TEST) */}
+              {isAdvanceMode && (
+                <div className="flex flex-wrap items-center gap-2.5 rounded-xl border border-slate-200 bg-white p-3 shadow-xs">
+                  <select
+                    aria-label="Select Time in Minutes"
+                    value={selectedMinutes}
+                    onChange={(e) => {
+                      const mins = Number(e.target.value);
+                      setSelectedMinutes(mins);
+                      resetPractice(mins);
+                    }}
+                    className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm font-semibold text-slate-700 focus:border-blue-600 focus:outline-none"
+                  >
+                    <option value={1}>Select Time(In Min): 1 Min</option>
+                    <option value={2}>Select Time(In Min): 2 Min</option>
+                    <option value={3}>Select Time(In Min): 3 Min</option>
+                    <option value={5}>Select Time(In Min): 5 Min</option>
+                    <option value={10}>Select Time(In Min): 10 Min</option>
+                    <option value={15}>Select Time(In Min): 15 Min</option>
+                  </select>
                   <input
                     type="text"
                     value={candidateName}
                     onChange={(e) => setCandidateName(e.target.value)}
-                    placeholder="Enter your name"
-                    className="flex-1 min-w-[160px] rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-semibold text-slate-800 focus:border-blue-600 focus:outline-none"
+                    placeholder="Enter Your Name"
+                    className="flex-1 min-w-[160px] rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm font-semibold text-slate-800 focus:border-blue-600 focus:outline-none"
                   />
-                  <div className="flex items-center gap-1.5">
-                    <span className="text-xs font-bold text-slate-700">Time:</span>
-                    {[1, 2, 5, 10].map((m) => (
-                      <button
-                        key={m}
-                        type="button"
-                        onClick={() => {
-                          setSelectedMinutes(m);
-                          resetPractice(m);
-                        }}
-                        className={`rounded-lg px-2.5 py-1 text-xs font-bold transition ${
-                          selectedMinutes === m
-                            ? "bg-blue-700 text-white shadow-xs"
-                            : "bg-white text-slate-700 border border-slate-300 hover:bg-slate-100"
-                        }`}
-                      >
-                        {m}m
-                      </button>
-                    ))}
-                  </div>
-                  <span className="ml-auto rounded-lg bg-slate-900 px-3 py-1 font-mono text-sm font-black text-amber-300">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      resetPractice(selectedMinutes);
+                      setAdvanceStarted(true);
+                      setStartTime(Date.now());
+                      setTimeout(() => inputRef.current?.focus(), 30);
+                    }}
+                    className="rounded-lg bg-[#334e68] hover:bg-[#243b53] px-4 py-2 text-xs sm:text-sm font-black uppercase tracking-wide text-white shadow-sm transition"
+                  >
+                    {advanceStarted ? "Restart Test" : "Start Test"}
+                  </button>
+                  <span className="ml-auto rounded-lg bg-slate-900 px-3 py-1.5 font-mono text-sm font-black text-amber-300">
                     {formatTime(timeLeft)}
                   </span>
                 </div>
@@ -426,7 +434,7 @@ function TypingTutorContent() {
                     style={{ width: `${stats.progress}%` }}
                   />
                 </div>
-                <div className="p-4 sm:p-5 h-36 sm:h-40 overflow-y-auto font-sans text-lg sm:text-[22px] leading-relaxed tracking-wide select-none">
+                <div className={`p-4 sm:p-5 ${isAdvanceMode ? "h-60 sm:h-72" : "h-36 sm:h-40"} overflow-y-auto whitespace-pre-wrap font-sans text-lg sm:text-[22px] leading-relaxed tracking-wide select-none`}>
                   {activeText.split("").map((ch, idx) => {
                     const isCurrent = idx === tutorInput.length;
                     let cls = "text-slate-700";
@@ -450,22 +458,45 @@ function TypingTutorContent() {
                     Click here &amp; start typing
                   </div>
                 )}
+                {!isAdvanceMode && (
+                  <textarea
+                    ref={inputRef}
+                    value={tutorInput}
+                    onFocus={() => setIsFocused(true)}
+                    onBlur={() => setIsFocused(false)}
+                    onChange={(e) => handleInputChange(e.target.value)}
+                    aria-label="Type the highlighted lesson text"
+                    spellCheck={false}
+                    autoCapitalize="off"
+                    autoCorrect="off"
+                    className="sr-only"
+                  />
+                )}
               </div>
 
-              {/* Typing Input Bar */}
-              <textarea
-                ref={inputRef}
-                value={tutorInput}
-                onFocus={() => setIsFocused(true)}
-                onBlur={() => setIsFocused(false)}
-                onChange={(e) => handleInputChange(e.target.value)}
-                placeholder="Click here or on the text box above and type..."
-                rows={1}
-                spellCheck={false}
-                autoCapitalize="off"
-                autoCorrect="off"
-                className="w-full rounded-xl border-2 border-slate-300 bg-white px-4 py-2.5 font-mono text-sm sm:text-base text-slate-800 focus:border-blue-600 focus:ring-2 focus:ring-blue-500/20 focus:outline-none"
-              />
+              {/* Typing Input Box (Advance mode only) */}
+              {isAdvanceMode && (
+                <textarea
+                  ref={inputRef}
+                  value={tutorInput}
+                  onFocus={() => setIsFocused(true)}
+                  onBlur={() => setIsFocused(false)}
+                  onChange={(e) => handleInputChange(e.target.value)}
+                  disabled={!advanceStarted || advanceFinished}
+                  placeholder={
+                    advanceStarted
+                      ? "Please type highlighted word here..."
+                      : "Click START TEST above to begin typing..."
+                  }
+                  rows={3}
+                  spellCheck={false}
+                  autoCapitalize="off"
+                  autoCorrect="off"
+                  className={`w-full rounded-xl border-2 border-slate-300 px-4 py-2.5 font-mono text-sm sm:text-base text-slate-800 focus:border-blue-600 focus:ring-2 focus:ring-blue-500/20 focus:outline-none ${
+                    !advanceStarted ? "bg-slate-100 cursor-not-allowed" : "bg-white"
+                  }`}
+                />
+              )}
 
               {/* Advance Mode Result Card */}
               {tutorType === "english" && englishLevel === "advance" && advanceFinished && (
@@ -486,13 +517,15 @@ function TypingTutorContent() {
                 </div>
               )}
 
-              {/* Dark Keyboard + Anatomical Overlaid Hands */}
-              <AnimatedKeyboardHands
-                targetChar={targetChar}
-                keyboardMode={tutorType}
-                variant="overlay"
-                wrongKey={wrongKey}
-              />
+              {/* Dark Keyboard + Real Hand Overlays (Beginner & Hindi Tutor modes) */}
+              {!isAdvanceMode && (
+                <AnimatedKeyboardHands
+                  targetChar={targetChar}
+                  keyboardMode={tutorType}
+                  variant="overlay"
+                  wrongKey={wrongKey}
+                />
+              )}
             </div>
           </div>
         </div>

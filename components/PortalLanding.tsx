@@ -8,6 +8,7 @@ import { fetchSarkariUpdatesCached, getCachedSarkariUpdates } from "@/lib/client
 import AdBanner from "@/components/AdBanner";
 import JobAlertModal from "@/components/JobAlertModal";
 import { useAppShell } from "@/components/AppShell";
+import BrandLogo from "@/components/BrandLogo";
 import InstallAppButton from "@/components/InstallAppButton";
 
 const quickColors = [
@@ -21,16 +22,74 @@ const quickColors = [
   "from-violet-600 to-indigo-700",
 ];
 
+const TYPING_CTA_PHRASES = ["Hindi & English...", "45+ WPM Practice", "Start Typing Now!"];
+const JOB_CTA_PHRASES = ["Latest Govt Jobs...", "Admit Cards & Results", "View New Updates!"];
+
+function LiveTypingSnippet({ phrases }: { phrases: string[] }) {
+  const [phraseIdx, setPhraseIdx] = useState(0);
+  const [charCount, setCharCount] = useState(0);
+
+  useEffect(() => {
+    const current = phrases[phraseIdx];
+    const delay = charCount < current.length ? 95 : 1300;
+    const timer = setTimeout(() => {
+      if (charCount < current.length) {
+        setCharCount((c) => c + 1);
+      } else {
+        setCharCount(0);
+        setPhraseIdx((i) => (i + 1) % phrases.length);
+      }
+    }, delay);
+    return () => clearTimeout(timer);
+  }, [phraseIdx, charCount, phrases]);
+
+  return (
+    <span className="mt-0.5 flex items-center gap-0.5 font-mono text-[10px] font-bold text-emerald-700">
+      <span>{phrases[phraseIdx].slice(0, charCount)}</span>
+      <span className="inline-block h-3 w-[2px] animate-pulse bg-blue-600" aria-hidden="true"></span>
+    </span>
+  );
+}
+
+function MiniAnimatedKeyboard() {
+  return (
+    <div
+      className="relative flex flex-col gap-1 rounded-lg bg-[#0f172a] p-1.5 border border-blue-400/30 shadow-inner"
+      aria-hidden="true"
+    >
+      <span className="absolute -right-1 -top-1 flex h-2.5 w-2.5">
+        <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-90"></span>
+        <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-400"></span>
+      </span>
+      <div className="flex gap-1">
+        <span className="h-1.5 w-2 rounded-[2px] bg-slate-600"></span>
+        <span className="h-1.5 w-2 rounded-[2px] bg-amber-400 animate-pulse"></span>
+        <span className="h-1.5 w-2 rounded-[2px] bg-slate-600"></span>
+        <span className="h-1.5 w-2 rounded-[2px] bg-cyan-400 animate-pulse" style={{ animationDelay: "180ms" }}></span>
+      </div>
+      <div className="flex gap-1">
+        <span className="h-1.5 w-2 rounded-[2px] bg-emerald-400 animate-pulse" style={{ animationDelay: "90ms" }}></span>
+        <span className="h-1.5 w-2 rounded-[2px] bg-slate-600"></span>
+        <span className="h-1.5 w-2 rounded-[2px] bg-amber-300 animate-pulse" style={{ animationDelay: "260ms" }}></span>
+        <span className="h-1.5 w-2 rounded-[2px] bg-slate-600"></span>
+      </div>
+      <div className="mx-auto h-1.5 w-7 rounded-[2px] bg-blue-400/80 animate-pulse" style={{ animationDelay: "140ms" }}></div>
+    </div>
+  );
+}
+
 export function PortalHeader({ onSearch }: { onSearch?: (query: string) => void }) {
   const router = useRouter();
   const pathname = usePathname();
   const { openAuthModal } = useAppShell();
   const isToolsPage = pathname.startsWith("/student-tools");
   const isTypingPage =
+    pathname.startsWith("/home") ||
     pathname.startsWith("/typing") ||
     pathname.startsWith("/Typing") ||
     pathname.startsWith("/hindi-") ||
     pathname.startsWith("/exam-mode") ||
+    pathname.startsWith("/exam-typing") ||
     pathname.startsWith("/word-blaster") ||
     pathname.startsWith("/tank-game") ||
     pathname.startsWith("/car-race") ||
@@ -142,9 +201,7 @@ export function PortalHeader({ onSearch }: { onSearch?: (query: string) => void 
 
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-1.5 sm:px-6 lg:px-8 lg:py-2">
         <Link href={isTypingPage ? "/typing" : "/"} className="flex min-w-0 items-center gap-2.5 sm:gap-3" aria-label={isTypingPage ? "RV Typing home" : "Sarkari Selection home"}>
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-blue-900 via-blue-800 to-amber-500 text-base font-black text-white shadow-md sm:h-10 sm:w-10 sm:text-lg">
-            {isTypingPage ? "RV" : "SS"}
-          </span>
+          <BrandLogo variant={isTypingPage ? "rv" : "ss"} size={40} />
           <span className="min-w-0">
             <span className="block truncate text-lg font-black leading-tight tracking-tight text-blue-950 sm:text-xl">
               {isTypingPage ? (
@@ -165,36 +222,46 @@ export function PortalHeader({ onSearch }: { onSearch?: (query: string) => void 
           <i className={`fa-solid ${isTypingPage ? "fa-briefcase text-blue-700" : "fa-keyboard text-emerald-600"}`} aria-hidden="true"></i>
           <span>{isTypingPage ? "Job Portal" : "RV Typing"}</span>
         </Link>
-        <div className="hidden items-center gap-4 text-right md:flex">
+        <div className="hidden items-center gap-3 xl:gap-4 text-right md:flex shrink-0">
           <InstallAppButton />
           <Link
             href={isTypingPage ? "/" : "/typing"}
-            className="group rv-interactive-btn relative inline-flex items-center gap-2 rounded-xl border border-blue-200 bg-blue-50/90 hover:bg-blue-100 px-3.5 py-2 text-xs font-extrabold text-blue-950 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md"
+            className="group rv-interactive-btn relative inline-flex min-w-[210px] xl:min-w-[235px] items-center justify-between gap-3 rounded-xl border border-blue-200 bg-blue-50/95 hover:bg-blue-100 px-3.5 py-2 text-xs font-extrabold text-blue-950 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md"
           >
-            <span className="relative flex h-6 w-6 items-center justify-center rounded-lg bg-blue-950 text-amber-400 shadow-sm transition-transform duration-200 group-hover:scale-105">
-              <span className="absolute -right-0.5 -top-0.5 flex h-2 w-2" aria-hidden="true">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-90"></span>
-                <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400"></span>
+            <span className="flex items-center gap-2.5 min-w-0">
+              {!isTypingPage ? (
+                <MiniAnimatedKeyboard />
+              ) : (
+                <span className="relative flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-blue-950 text-amber-400 shadow-sm transition-transform duration-200 group-hover:scale-105">
+                  <span className="absolute -right-0.5 -top-0.5 flex h-2.5 w-2.5" aria-hidden="true">
+                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-90"></span>
+                    <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-400"></span>
+                  </span>
+                  <i className="fa-solid fa-briefcase text-sm animate-pulse" aria-hidden="true"></i>
+                </span>
+              )}
+              <span className="leading-tight text-left min-w-0">
+                <span className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-blue-600">
+                  <span>{isTypingPage ? "Back to" : "Practice"}</span>
+                  <span className="rounded bg-amber-300/85 px-1.5 py-0.2 text-[9px] font-black text-blue-950">
+                    {isTypingPage ? "NEW" : "LIVE"}
+                  </span>
+                </span>
+                <span className="block text-sm font-black text-blue-950">
+                  {isTypingPage ? "Job Portal" : "RV Typing"}
+                </span>
+                <LiveTypingSnippet phrases={isTypingPage ? JOB_CTA_PHRASES : TYPING_CTA_PHRASES} />
               </span>
-              <i className={`fa-solid ${isTypingPage ? "fa-briefcase" : "fa-keyboard"} text-[11px] animate-pulse`} aria-hidden="true"></i>
             </span>
-            <span className="leading-tight text-left">
-              <span className="block text-[10px] font-bold uppercase tracking-wider text-blue-600">
-                {isTypingPage ? "Back to" : "Practice"}
-              </span>
-              <span className="block text-xs font-black text-blue-950">
-                {isTypingPage ? "Job Portal" : "RV Typing"}
-              </span>
-            </span>
-            <i className="fa-solid fa-chevron-right text-[10px] text-blue-500 transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden="true"></i>
+            <i className="fa-solid fa-chevron-right text-xs text-blue-600 transition-transform duration-200 group-hover:translate-x-1 shrink-0" aria-hidden="true"></i>
           </Link>
-          <span className="h-7 border-l border-blue-200"></span>
-          <div className="flex items-center gap-2.5 text-blue-950">
+          <span className="hidden lg:block h-7 border-l border-blue-200"></span>
+          <div className="hidden lg:flex items-center gap-2 text-blue-950">
             <i className="fa-regular fa-calendar-days text-xl text-blue-700" aria-hidden="true"></i>
             <span className="text-[11px] font-bold leading-tight">Today<br /><span className="text-xs sm:text-sm">{todayFormatted}</span></span>
           </div>
-          <span className="h-7 border-l border-blue-200"></span>
-          <span className="rotate-[-3deg] text-xs font-black italic leading-tight text-blue-950 sm:text-sm">Your Success<br />Our Priority<span className="mt-0.5 block h-1 w-14 rounded-full bg-amber-500"></span></span>
+          <span className="hidden xl:block h-7 border-l border-blue-200"></span>
+          <span className="hidden xl:block rotate-[-3deg] text-xs font-black italic leading-tight text-blue-950 sm:text-sm">Your Success<br />Our Priority<span className="mt-0.5 block h-1 w-14 rounded-full bg-amber-500"></span></span>
         </div>
       </div>
 
@@ -706,7 +773,8 @@ export default function PortalLanding() {
               </div>
               <div className="relative z-10 w-[320px] -translate-x-4 rounded-t-2xl border-[8px] border-blue-950 bg-white p-3 shadow-2xl xl:w-[360px]">
                 <div className="flex h-[122px] flex-col items-center justify-center rounded bg-gradient-to-br from-white to-blue-50 text-center xl:h-[138px]">
-                  <span className="text-[11px] text-slate-500">भारत सरकार</span><strong className="mt-1.5 text-xl font-black tracking-tight text-blue-950 lg:text-2xl">Sarkari<span className="text-blue-600">Selection</span></strong><span className="mt-1.5 h-1 w-20 rounded-full bg-amber-500"></span>
+                  <BrandLogo variant="ss" size={38} className="mb-1" />
+                  <strong className="text-xl font-black tracking-tight text-blue-950 lg:text-2xl">Sarkari<span className="text-blue-600">Selection</span></strong><span className="mt-1.5 h-1 w-20 rounded-full bg-amber-500"></span>
                 </div>
               </div>
               <div className="absolute right-2 top-1/2 z-20 flex w-40 -translate-y-1/2 flex-col gap-1.5 xl:w-44">

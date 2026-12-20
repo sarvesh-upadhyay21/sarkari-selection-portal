@@ -92,7 +92,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         </div>
       )}
 
-      {!distractionFree && (pathname.startsWith("/post/") || pathname.startsWith("/student-tools") || pathname.startsWith("/exam-calendar") || pathname.startsWith("/typing") || pathname.startsWith("/Typing") || pathname.startsWith("/hindi-") || pathname.startsWith("/exam-mode") || pathname.startsWith("/word-blaster") || pathname.startsWith("/tank-game") || pathname.startsWith("/car-race") || pathname.startsWith("/tools") || pathname.startsWith("/blog")) ? (
+      {!distractionFree && (pathname.startsWith("/post/") || pathname.startsWith("/student-tools") || pathname.startsWith("/exam-calendar") || pathname.startsWith("/home") || pathname.startsWith("/typing") || pathname.startsWith("/Typing") || pathname.startsWith("/hindi-") || pathname.startsWith("/exam-mode") || pathname.startsWith("/exam-typing") || pathname.startsWith("/word-blaster") || pathname.startsWith("/tank-game") || pathname.startsWith("/car-race") || pathname.startsWith("/tools") || pathname.startsWith("/blog")) ? (
         <PortalHeader />
       ) : !distractionFree ? (
         pathname !== "/" && <SiteNavbar authButtonText={authButtonText} onOpenAuth={openAuthModal} />

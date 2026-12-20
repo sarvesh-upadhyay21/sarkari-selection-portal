@@ -1,7 +1,7 @@
 "use client";
 
 import React, { Suspense, useEffect, useMemo, useRef, useState } from "react";
-import { useSearchParams } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import AnimatedKeyboardHands from "@/components/typing/AnimatedKeyboardHands";
 import {
   EXAM_HISTORY_KEY,
@@ -17,6 +17,7 @@ import {
 } from "@/lib/typingData";
 
 function TypingTestContent() {
+  const pathname = usePathname();
   const searchParams = useSearchParams();
   const langParam = searchParams.get("lang") as Language | null;
   const examParam = searchParams.get("exam");
@@ -50,6 +51,15 @@ function TypingTestContent() {
     activeCharRef.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
   }, [typedInput.length]);
 
+  useEffect(() => {
+    if (!isFullscreenActive) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setIsFullscreenActive(false);
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [isFullscreenActive]);
+
   // Sync URL query params (?lang=... or ?exam=...)
   useEffect(() => {
     if (testTimerRef.current) clearInterval(testTimerRef.current);
@@ -76,8 +86,17 @@ function TypingTestContent() {
       }
     }
 
-    const validLang: Language =
-      langParam && ["english", "hindi", "punjabi", "marathi"].includes(langParam) ? langParam : "english";
+    const inferredLang: Language | null =
+      langParam && ["english", "hindi", "punjabi", "marathi"].includes(langParam)
+        ? langParam
+        : pathname.includes("HindiMangal") || pathname.includes("HindiKrutiDev")
+        ? "hindi"
+        : pathname.includes("Punjabi")
+        ? "punjabi"
+        : pathname.includes("Marathi")
+        ? "marathi"
+        : null;
+    const validLang: Language = inferredLang || "english";
     setExamPracticeMode(false);
     setExamPracticePattern(null);
     setExamPracticeParagraph("");
@@ -85,7 +104,7 @@ function TypingTestContent() {
     setTestParagraph(sampleParagraphs[validLang]);
     setTestTimeRemaining(testDuration * 60);
     setTestStatusMsg("Test ready. Type in the text area above or press Start Test for full-screen view.");
-  }, [langParam, examParam]);
+  }, [langParam, examParam, pathname]);
 
   const calculateTestStats = (): TestStats => {
     const target = examPracticeMode ? examPracticeParagraph : sampleParagraphs[testLang];
@@ -431,11 +450,19 @@ function TypingTestContent() {
             </button>
             <button
               type="button"
-              onClick={() => setIsFullscreenActive((v) => !v)}
-              className="bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-800 font-semibold px-3 py-2 rounded-lg text-xs sm:text-sm transition flex items-center gap-1.5"
+              onClick={() => {
+                setIsFullscreenActive((v) => !v);
+                setTimeout(() => testInputRef.current?.focus(), 60);
+              }}
+              title={isFullscreenActive ? "Exit Full Screen (Esc)" : "Enter Full Screen"}
+              className={`px-3 py-2 rounded-lg text-xs sm:text-sm font-bold transition flex items-center gap-1.5 border ${
+                isFullscreenActive
+                  ? "bg-amber-100 border-amber-300 text-amber-950 hover:bg-amber-200"
+                  : "bg-slate-100 hover:bg-slate-200 border-slate-300 text-slate-800"
+              }`}
             >
               <i className={`fa-solid ${isFullscreenActive ? "fa-compress" : "fa-expand"}`}></i>
-              <span className="hidden sm:inline">{isFullscreenActive ? "Exit Full" : "Fullscreen"}</span>
+              <span>{isFullscreenActive ? "Exit Full Screen" : "Full Screen"}</span>
             </button>
             <button
               onClick={() => resetTest()}
@@ -525,7 +552,7 @@ function TypingTestContent() {
             )}
             {!testStarted && (
               <button
-                onClick={() => startTypingTest()}
+                onClick={() => startTypingTest(false, true)}
                 className="bg-green-600 hover:bg-green-700 text-white font-bold px-6 py-2.5 min-h-11 rounded-xl shadow transition"
               >
                 Start Test

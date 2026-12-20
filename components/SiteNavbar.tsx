@@ -3,6 +3,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import BrandLogo from "./BrandLogo";
 import InstallAppButton from "./InstallAppButton";
 
 interface SiteNavbarProps {
@@ -110,29 +111,11 @@ export default function SiteNavbar({ authButtonText, onOpenAuth }: SiteNavbarPro
               href={isTypingSection ? "/typing" : "/"}
               className="flex items-center gap-2.5 cursor-pointer min-w-0 group shrink-0"
             >
-              <svg
-                width="38"
-                height="38"
-                style={{ width: "38px", height: "38px", minWidth: "38px", maxWidth: "38px", flexShrink: 0 }}
-                className="w-9 h-9 sm:w-[38px] sm:h-[38px] shrink-0 drop-shadow-md group-hover:scale-105 transition-transform duration-200"
-                viewBox="0 0 100 100"
-                fill="none"
-                xmlns="http://www.w3.org/2000/svg"
-              >
-                <rect width="100" height="100" rx="20" fill="#1e3a8a" />
-                <rect x="12" y="24" width="76" height="52" rx="10" fill="#ffffff" />
-                <path
-                  d="M22 40H30M38 40H46M54 40H62M70 40H78M26 52H34M42 50H58M66 52H74"
-                  stroke="#1e3a8a"
-                  strokeWidth="5"
-                  strokeLinecap="round"
-                />
-                <rect x="35" y="62" width="30" height="8" rx="4" fill="#f59e0b" />
-                <circle cx="82" cy="20" r="12" fill="#f59e0b" />
-                <text x="82" y="24" fontSize="11" fontWeight="900" fill="#1e3a8a" textAnchor="middle">
-                  {isTypingSection ? "RV" : "SS"}
-                </text>
-              </svg>
+              <BrandLogo
+                variant={isTypingSection ? "rv" : "ss"}
+                size={38}
+                className="group-hover:scale-105 transition-transform duration-200"
+              />
               <div className="min-w-0 leading-tight">
                 <span className="block truncate text-base sm:text-lg font-black tracking-tight text-white whitespace-nowrap uppercase">
                   {isTypingSection ? (

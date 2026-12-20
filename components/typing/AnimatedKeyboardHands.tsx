@@ -259,234 +259,89 @@ interface AnimatedKeyboardHandsProps {
   wrongKey?: string | null;
 }
 
-const KEY_UNITS: Record<string, number> = {
-  Backspace: 2,
-  Tab: 1.5,
-  "\\": 1.5,
-  Caps: 1.75,
-  Enter: 2.25,
-  LShift: 2.25,
-  RShift: 2.75,
-  " ": 6.5,
+const LEFT_KEY_HAND_MAP: Record<string, string> = {
+  // Number row
+  "`": "/hands/left-num-row-6.png",
+  "1": "/hands/left-num-row-6.png",
+  "2": "/hands/left-num-row-5.png",
+  "3": "/hands/left-num-row-4.png",
+  "4": "/hands/left-num-row-3.png",
+  "5": "/hands/left-num-row-2.png",
+  // Top row
+  Tab: "/hands/left-top-row-5.png",
+  q: "/hands/left-top-row-5.png",
+  w: "/hands/left-top-row-4.png",
+  e: "/hands/left-top-row-3.png",
+  r: "/hands/left-top-row-2.png",
+  t: "/hands/left-top-row-1.png",
+  // Home row
+  Caps: "/hands/left-home-row-5.png",
+  a: "/hands/left-home-row-5.png",
+  s: "/hands/left-home-row-4.png",
+  d: "/hands/left-home-row-3.png",
+  f: "/hands/left-home-row-2.png",
+  g: "/hands/left-home-row-1.png",
+  // Bottom row
+  LShift: "/hands/left-bottom-row-7.png",
+  z: "/hands/left-bottom-row-5.png",
+  x: "/hands/left-bottom-row-4.png",
+  c: "/hands/left-bottom-row-3.png",
+  v: "/hands/left-bottom-row-2.png",
+  b: "/hands/left-bottom-row-1.png",
 };
 
-function getKeyCoords(targetKeyId: string): { kx: number; ky: number } {
-  const rowYs = [32, 82, 132, 182, 232];
-  for (let r = 0; r < KEY_ROWS.length; r++) {
-    const row = KEY_ROWS[r];
-    if (r === 4) {
-      if (targetKeyId === " ") return { kx: 500, ky: rowYs[4] };
-      continue;
-    }
-    let acc = 0;
-    const totalUnits = row.reduce((sum, k) => sum + (KEY_UNITS[k.id] || 1), 0);
-    for (const k of row) {
-      const u = KEY_UNITS[k.id] || 1;
-      if (k.id === targetKeyId) {
-        const kx = ((acc + u / 2) / totalUnits) * 940 + 30;
-        return { kx, ky: rowYs[r] };
-      }
-      acc += u;
-    }
+const RIGHT_KEY_HAND_MAP: Record<string, string> = {
+  // Number row
+  "6": "/hands/right-num-row-0.png",
+  "7": "/hands/right-num-row-1.png",
+  "8": "/hands/right-num-row-2.png",
+  "9": "/hands/right-num-row-3.png",
+  "0": "/hands/right-num-row-4.png",
+  "-": "/hands/right-num-row-5.png",
+  "=": "/hands/right-num-row-6.png",
+  Backspace: "/hands/right-num-row-6.png",
+  // Top row
+  y: "/hands/right-top-row-1.png",
+  u: "/hands/right-top-row-2.png",
+  i: "/hands/right-top-row-3.png",
+  o: "/hands/right-top-row-4.png",
+  p: "/hands/right-top-row-5.png",
+  "[": "/hands/right-top-row-6.png",
+  "]": "/hands/right-top-row-7.png",
+  "\\": "/hands/right-top-row-8.png",
+  // Home row
+  h: "/hands/right-home-row-1.png",
+  j: "/hands/right-home-row-2.png",
+  k: "/hands/right-home-row-3.png",
+  l: "/hands/right-home-row-4.png",
+  ";": "/hands/right-home-row-5.png",
+  "'": "/hands/right-home-row-6.png",
+  Enter: "/hands/right-home-row-7.png",
+  // Bottom row
+  n: "/hands/right-bottom-row-1.png",
+  m: "/hands/right-bottom-row-2.png",
+  ",": "/hands/right-bottom-row-3.png",
+  ".": "/hands/right-bottom-row-4.png",
+  "/": "/hands/right-bottom-row-5.png",
+  RShift: "/hands/right-bottom-row-6.png",
+  // Space
+  " ": "/hands/space.png",
+};
+
+function resolveHandImages(targetKeyId: string, shiftSide: "LShift" | "RShift" | null): {
+  leftSrc: string;
+  rightSrc: string;
+} {
+  let leftSrc = LEFT_KEY_HAND_MAP[targetKeyId] || "/hands/left-resting-hand.png";
+  let rightSrc = RIGHT_KEY_HAND_MAP[targetKeyId] || "/hands/right-resting-hand.png";
+
+  if (shiftSide === "LShift") {
+    leftSrc = "/hands/left-bottom-row-7.png";
+  } else if (shiftSide === "RShift") {
+    rightSrc = "/hands/right-bottom-row-6.png";
   }
-  return { kx: 500, ky: 232 };
-}
 
-const FINGER_REST_COORDS: Record<FingerId, { fx: number; fy: number }> = {
-  "L-pinky": { fx: 150, fy: 230 },
-  "L-ring": { fx: 215, fy: 205 },
-  "L-middle": { fx: 280, fy: 195 },
-  "L-index": { fx: 345, fy: 208 },
-  "L-thumb": { fx: 425, fy: 275 },
-  "R-thumb": { fx: 575, fy: 275 },
-  "R-index": { fx: 635, fy: 208 },
-  "R-middle": { fx: 700, fy: 195 },
-  "R-ring": { fx: 765, fy: 205 },
-  "R-pinky": { fx: 830, fy: 230 },
-};
-
-function AnatomicalHand({
-  side,
-  activeFinger,
-  shiftFinger,
-  fingerOffset,
-  shiftOffset,
-}: {
-  side: "left" | "right";
-  activeFinger: FingerId;
-  shiftFinger: FingerId | null;
-  fingerOffset: { dx: number; dy: number };
-  shiftOffset: { dx: number; dy: number };
-}) {
-  const isLeft = side === "left";
-  const prefix = isLeft ? "L" : "R";
-  const activeOnThisHand = activeFinger.startsWith(`${prefix}-`);
-  const shiftOnThisHand = shiftFinger !== null && shiftFinger.startsWith(`${prefix}-`);
-
-  const handShiftX = activeOnThisHand
-    ? fingerOffset.dx * 0.22
-    : shiftOnThisHand
-    ? shiftOffset.dx * 0.22
-    : 0;
-  const handShiftY = activeOnThisHand
-    ? fingerOffset.dy * 0.22
-    : shiftOnThisHand
-    ? shiftOffset.dy * 0.22
-    : 0;
-
-  const isHighlighted = (part: string) => {
-    const id = `${prefix}-${part}` as FingerId;
-    return id === activeFinger || id === shiftFinger;
-  };
-
-  // Left hand anatomical paths in 0..420 x 0..330 local space (mirrored cleanly for right hand)
-  const fingers = [
-    {
-      part: "pinky",
-      path: "M 54 162 C 44 128, 36 92, 42 74 C 46 62, 62 62, 68 74 C 75 90, 82 124, 88 152 Z",
-      nail: "M 45 77 C 47 68, 60 68, 64 76 C 60 82, 49 82, 45 77 Z",
-      knuckle: "M 52 108 Q 62 105 70 108",
-    },
-    {
-      part: "ring",
-      path: "M 92 146 C 86 102, 82 58, 90 36 C 95 22, 114 22, 120 36 C 127 56, 128 100, 130 142 Z",
-      nail: "M 93 38 C 96 27, 112 27, 116 38 C 110 44, 98 44, 93 38 Z",
-      knuckle: "M 97 82 Q 108 79 118 82",
-    },
-    {
-      part: "middle",
-      path: "M 136 140 C 134 90, 134 40, 144 18 C 150 4, 170 4, 176 18 C 183 40, 182 90, 180 140 Z",
-      nail: "M 147 20 C 151 9, 168 9, 172 20 C 166 26, 152 26, 147 20 Z",
-      knuckle: "M 148 72 Q 160 69 172 72",
-    },
-    {
-      part: "index",
-      path: "M 186 146 C 188 102, 194 56, 206 36 C 213 24, 232 26, 236 40 C 240 62, 232 108, 224 152 Z",
-      nail: "M 208 38 C 213 28, 229 29, 232 40 C 226 46, 212 45, 208 38 Z",
-      knuckle: "M 202 84 Q 214 82 225 86",
-    },
-    {
-      part: "thumb",
-      path: "M 238 192 C 254 166, 276 138, 294 128 C 306 121, 318 130, 314 144 C 308 168, 286 206, 260 232 Z",
-      nail: "M 294 132 C 302 127, 312 133, 309 143 C 303 145, 295 140, 294 132 Z",
-      knuckle: "M 270 166 Q 280 168 286 176",
-    },
-  ];
-
-  const baseTransform = isLeft
-    ? `translate(${55 + handShiftX}, ${58 + handShiftY}) scale(0.95)`
-    : `translate(${945 + handShiftX}, ${58 + handShiftY}) scale(-0.95, 0.95)`;
-
-  return (
-    <g transform={baseTransform} className="transition-transform duration-150 ease-out">
-      {/* Anatomical Palm & Wrist */}
-      <path
-        d="M 52 156 C 50 205, 52 255, 68 298 L 238 298 C 248 265, 258 240, 262 226 C 250 198, 238 166, 224 148 C 178 136, 108 136, 52 156 Z"
-        fill="url(#handSkinGrad)"
-        stroke="rgba(120, 95, 88, 0.35)"
-        strokeWidth="1.5"
-      />
-
-      {/* Fingers */}
-      {fingers.map((f) => {
-        const id = `${prefix}-${f.part}` as FingerId;
-        const active = isHighlighted(f.part);
-        const rawOffset = id === activeFinger ? fingerOffset : id === shiftFinger ? shiftOffset : { dx: 0, dy: 0 };
-        const localDx = (isLeft ? rawOffset.dx : -rawOffset.dx) * 0.72;
-        const localDy = rawOffset.dy * 0.72;
-
-        return (
-          <g
-            key={f.part}
-            className="transition-transform duration-150 ease-out"
-            transform={active ? `translate(${localDx} ${localDy})` : ""}
-          >
-            <path
-              d={f.path}
-              fill={active ? "url(#activeFingerGrad)" : "url(#handSkinGrad)"}
-              stroke={active ? "rgba(14, 165, 233, 0.95)" : "rgba(120, 95, 88, 0.38)"}
-              strokeWidth={active ? "2.2" : "1.4"}
-            />
-            <path
-              d={f.nail}
-              fill={active ? "rgba(224, 242, 254, 0.8)" : "rgba(255, 245, 240, 0.45)"}
-            />
-            <path
-              d={f.knuckle}
-              fill="none"
-              stroke={active ? "rgba(14, 116, 144, 0.6)" : "rgba(120, 95, 88, 0.32)"}
-              strokeWidth="1.4"
-              strokeLinecap="round"
-            />
-          </g>
-        );
-      })}
-    </g>
-  );
-}
-
-function OverlayHandsSvg({
-  activeFinger,
-  targetKeyId,
-  shiftSide,
-}: {
-  activeFinger: FingerId;
-  targetKeyId: string;
-  shiftSide: "LShift" | "RShift" | null;
-}) {
-  const { kx, ky } = getKeyCoords(targetKeyId);
-  const { fx, fy } = FINGER_REST_COORDS[activeFinger];
-  const fingerOffset = {
-    dx: Math.max(-95, Math.min(95, kx - fx)),
-    dy: Math.max(-135, Math.min(55, ky - fy)),
-  };
-
-  const shiftCoords = shiftSide ? getKeyCoords(shiftSide) : null;
-  const shiftFinger: FingerId | null = shiftSide === "LShift" ? "L-pinky" : shiftSide === "RShift" ? "R-pinky" : null;
-  const shiftRest = shiftFinger ? FINGER_REST_COORDS[shiftFinger] : null;
-  const shiftOffset =
-    shiftCoords && shiftRest
-      ? {
-          dx: Math.max(-95, Math.min(95, shiftCoords.kx - shiftRest.fx)),
-          dy: Math.max(-135, Math.min(55, shiftCoords.ky - shiftRest.fy)),
-        }
-      : { dx: 0, dy: 0 };
-
-  return (
-    <svg
-      viewBox="0 0 1000 355"
-      className="pointer-events-none absolute inset-x-0 top-0 h-full w-full select-none z-20 overflow-visible"
-      aria-hidden="true"
-    >
-      <defs>
-        <linearGradient id="handSkinGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-          <stop offset="0%" stopColor="rgba(186, 146, 134, 0.62)" />
-          <stop offset="72%" stopColor="rgba(186, 146, 134, 0.36)" />
-          <stop offset="100%" stopColor="rgba(186, 146, 134, 0.02)" />
-        </linearGradient>
-        <linearGradient id="activeFingerGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-          <stop offset="0%" stopColor="rgba(34, 211, 238, 0.88)" />
-          <stop offset="70%" stopColor="rgba(56, 189, 248, 0.58)" />
-          <stop offset="100%" stopColor="rgba(186, 146, 134, 0.25)" />
-        </linearGradient>
-      </defs>
-
-      <AnatomicalHand
-        side="left"
-        activeFinger={activeFinger}
-        shiftFinger={shiftFinger}
-        fingerOffset={fingerOffset}
-        shiftOffset={shiftOffset}
-      />
-      <AnatomicalHand
-        side="right"
-        activeFinger={activeFinger}
-        shiftFinger={shiftFinger}
-        fingerOffset={fingerOffset}
-        shiftOffset={shiftOffset}
-      />
-    </svg>
-  );
+  return { leftSrc, rightSrc };
 }
 
 export default function AnimatedKeyboardHands({
@@ -507,6 +362,8 @@ export default function AnimatedKeyboardHands({
       : effectiveMode === "krutidev"
       ? "Hindi (KrutiDev 010)"
       : "English (QWERTY)";
+
+  const { leftSrc, rightSrc } = useMemo(() => resolveHandImages(keyId, shiftSide), [keyId, shiftSide]);
 
   if (variant === "overlay") {
     return (
@@ -536,7 +393,7 @@ export default function AnimatedKeyboardHands({
         </div>
 
         {/* Dark Keyboard + Translucent Overlaid Hands */}
-        <div className="overflow-x-auto pb-10 sm:pb-14">
+        <div className="overflow-x-auto pb-24 sm:pb-32">
           <div className="relative mx-auto w-fit min-w-[600px] sm:min-w-[680px] rounded-2xl border border-slate-300 bg-[#f1f3f5] p-2.5 sm:p-3.5 shadow-inner">
             <div className="flex flex-col items-center gap-1.5">
               {KEY_ROWS.map((row, rowIdx) => (
@@ -583,7 +440,19 @@ export default function AnimatedKeyboardHands({
               ))}
             </div>
 
-            <OverlayHandsSvg activeFinger={finger} targetKeyId={keyId} shiftSide={shiftSide} />
+            {/* Real Hand PNG Overlays from /public/hands/ */}
+            <img
+              src={leftSrc}
+              alt=""
+              aria-hidden="true"
+              className="pointer-events-none select-none absolute -left-[3%] -bottom-[135px] sm:-bottom-[155px] w-[54%] max-w-[375px] opacity-90 z-20 transition-all duration-150"
+            />
+            <img
+              src={rightSrc}
+              alt=""
+              aria-hidden="true"
+              className="pointer-events-none select-none absolute right-[4%] -bottom-[135px] sm:-bottom-[155px] w-[54%] max-w-[375px] opacity-90 z-20 transition-all duration-150"
+            />
           </div>
         </div>
       </div>
