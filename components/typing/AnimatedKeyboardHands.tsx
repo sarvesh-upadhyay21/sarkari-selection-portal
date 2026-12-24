@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo } from "react";
+import React, { useLayoutEffect, useMemo, useRef } from "react";
 
 export type FingerId =
   | "L-pinky"
@@ -316,6 +316,18 @@ interface AnimatedKeyboardHandsProps {
   wrongKey?: string | null;
 }
 
+// Highlighted fingertip coordinates in the original hand image canvases.
+const HAND_TIPS: Record<string, [number, number]> = {
+  "left-bottom-row-1": [507,227], "left-bottom-row-2": [463,219], "left-bottom-row-3": [367,221], "left-bottom-row-4": [309,229], "left-bottom-row-5": [289,233], "left-bottom-row-7": [214,231],
+  "left-home-row-1": [486,185], "left-home-row-2": [443,191], "left-home-row-3": [388,179], "left-home-row-4": [341,175], "left-home-row-5": [288,195],
+  "left-num-row-2": [471,75], "left-num-row-3": [419,73], "left-num-row-4": [369,67], "left-num-row-5": [306,77], "left-num-row-6": [257,77],
+  "left-top-row-1": [462,127], "left-top-row-2": [435,131], "left-top-row-3": [378,123], "left-top-row-4": [327,119], "left-top-row-5": [272,127],
+  "right-bottom-row-1": [163,209], "right-bottom-row-2": [200,207], "right-bottom-row-3": [279,209], "right-bottom-row-4": [334,217], "right-bottom-row-5": [379,211], "right-bottom-row-6": [426,221],
+  "right-home-row-1": [155,175], "right-home-row-2": [197,181], "right-home-row-3": [253,169], "right-home-row-4": [299,165], "right-home-row-5": [352,183], "right-home-row-6": [409,175], "right-home-row-8": [491,171],
+  "right-num-row-0": [104,65], "right-num-row-1": [161,65], "right-num-row-2": [210,59], "right-num-row-3": [265,65], "right-num-row-4": [324,57], "right-num-row-5": [376,63], "right-num-row-6": [427,63],
+  "right-top-row-1": [135,117], "right-top-row-2": [179,119], "right-top-row-3": [238,121], "right-top-row-4": [287,115], "right-top-row-5": [336,113], "right-top-row-6": [376,119], "right-top-row-7": [424,125], "right-top-row-8": [473,127], "space": [178,279],
+};
+
 const LEFT_KEY_HAND_MAP: Record<string, string> = {
   // Number row
   "`": "/hands/left-num-row-6.png",
@@ -409,6 +421,9 @@ export default function AnimatedKeyboardHands({
   variant = "classic",
   wrongKey = null,
 }: AnimatedKeyboardHandsProps) {
+  const keyboardRef = useRef<HTMLDivElement>(null);
+  const leftHandRef = useRef<HTMLImageElement>(null);
+  const rightHandRef = useRef<HTMLImageElement>(null);
   const effectiveMode = keyboardMode ?? (showHindiLegends ? "mangal" : "english");
   const { keyId, shiftSide, finger } = useMemo(() => resolveTargetKey(targetChar, effectiveMode), [targetChar, effectiveMode]);
   const displayChar = targetChar === " " ? "SPACE" : targetChar === "\n" ? "ENTER" : targetChar || "—";
@@ -421,6 +436,41 @@ export default function AnimatedKeyboardHands({
         : "English (QWERTY)";
 
   const { leftSrc, rightSrc } = useMemo(() => resolveHandImages(keyId, shiftSide), [keyId, shiftSide]);
+
+  useLayoutEffect(() => {
+    if (variant !== "overlay") return;
+    const keyboard = keyboardRef.current;
+    if (!keyboard) return;
+    const align = (img: HTMLImageElement | null, src: string, target: string) => {
+      if (!img) return;
+      img.style.transform = "";
+      const tip = HAND_TIPS[src.split("/").pop()?.replace(".png", "") || ""];
+      const key = Array.from(keyboard.querySelectorAll<HTMLElement>("[data-key-id]")).find((element) => element.dataset.keyId === target);
+      if (!tip || !key) return;
+      const imageRect = img.getBoundingClientRect();
+      const keyRect = key.getBoundingClientRect();
+      const canvasWidth = src.includes("/left-") ? 594 : 672;
+      const x = keyRect.left + keyRect.width / 2 - (imageRect.left + tip[0] * imageRect.width / canvasWidth);
+      const y = keyRect.top + keyRect.height / 2 - (imageRect.top + tip[1] * imageRect.height / 652);
+      img.style.transform = `translate(${x}px, ${y}px)`;
+    };
+    const update = () => {
+      align(leftHandRef.current, leftSrc, shiftSide === "LShift" ? "LShift" : keyId);
+      align(rightHandRef.current, rightSrc, shiftSide === "RShift" ? "RShift" : keyId);
+    };
+    update();
+    const leftHand = leftHandRef.current;
+    const rightHand = rightHandRef.current;
+    leftHand?.addEventListener("load", update);
+    rightHand?.addEventListener("load", update);
+    const observer = new ResizeObserver(update);
+    observer.observe(keyboard);
+    return () => {
+      observer.disconnect();
+      leftHand?.removeEventListener("load", update);
+      rightHand?.removeEventListener("load", update);
+    };
+  }, [keyId, shiftSide, leftSrc, rightSrc, variant]);
 
   if (variant === "overlay") {
     return (
@@ -450,8 +500,8 @@ export default function AnimatedKeyboardHands({
         </div>
 
         {/* Dark Keyboard + Translucent Overlaid Hands */}
-        <div className="overflow-x-auto overflow-y-hidden pb-36 sm:pb-40">
-          <div className="relative mx-auto w-fit min-w-[600px] sm:min-w-[680px] rounded-2xl border border-slate-300 bg-[#f1f3f5] p-2.5 sm:p-3.5 shadow-inner">
+        <div className="overflow-x-auto overflow-y-hidden pb-52 sm:pb-60">
+          <div ref={keyboardRef} className="relative mx-auto w-fit min-w-[600px] sm:min-w-[680px] rounded-2xl border border-slate-300 bg-[#f1f3f5] p-2.5 sm:p-3.5 shadow-inner">
             <div className="flex flex-col items-center gap-1.5">
               {KEY_ROWS.map((row, rowIdx) => (
                 <div key={rowIdx} className="flex w-full items-center justify-center gap-1 sm:gap-1.5">
@@ -465,6 +515,7 @@ export default function AnimatedKeyboardHands({
                     return (
                       <div
                         key={key.id}
+                        data-key-id={key.id}
                         className={`relative flex h-9 sm:h-10 ${key.widthClass || "w-9 sm:w-10"
                           } select-none flex-col items-center justify-center rounded-md border text-[10px] font-bold transition-all duration-100 sm:text-xs ${isWrong
                             ? "z-10 scale-105 border-red-400 bg-red-600 text-white shadow-[0_0_14px_rgba(239,68,68,0.85)] ring-2 ring-red-300"
@@ -497,16 +548,18 @@ export default function AnimatedKeyboardHands({
 
             {/* Real Hand PNG Overlays from /public/hands/ */}
             <img
+              ref={leftHandRef}
               src={leftSrc}
               alt=""
               aria-hidden="true"
-              className="pointer-events-none select-none absolute -left-[2.5%] -bottom-[142px] sm:-bottom-[158px] w-[48%] max-w-[330px] opacity-90 z-20 transition-all duration-150"
+              className="pointer-events-none select-none absolute -left-[13%] -bottom-[173px] sm:-bottom-[201px] w-[60%] max-w-[430px] opacity-90 z-20"
             />
             <img
+              ref={rightHandRef}
               src={rightSrc}
               alt=""
               aria-hidden="true"
-              className="pointer-events-none select-none absolute right-[6%] -bottom-[142px] sm:-bottom-[158px] w-[48%] max-w-[330px] opacity-90 z-20 transition-all duration-150"
+              className="pointer-events-none select-none absolute -right-[1%] -bottom-[155px] sm:-bottom-[183px] w-[60%] max-w-[430px] opacity-90 z-20"
             />
           </div>
         </div>
